@@ -1,0 +1,50 @@
+# Зарядка: потужність і сеанс
+#
+# Потрібні сутності — заміни на свої:
+#   sensor.eveus_2_power
+#   sensor.eveus_2_session_energy
+#   sensor.eveus_2_state
+#   sensor.eveus_1_power_2
+#   sensor.eveus_1_session_energy_2
+#   sensor.eveus_1_state_2
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: sensor.eveus_1_power_2
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: none
+extra_styles: '@keyframes wave1{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}@keyframes wave2{0%{transform:translateX(0)}100%{transform:translateX(-55%)}}@keyframes glow-ev{0%,100%{box-shadow:0 8px 28px rgba(39,174,96,0.3)}50%{box-shadow:0 8px 48px rgba(39,174,96,0.65)}}@keyframes glow-idle{0%,100%{box-shadow:0 8px 28px rgba(33,150,243,0.25)}50%{box-shadow:0 8px 44px rgba(33,150,243,0.5)}}'
+styles:
+  card:
+  - padding: '0'
+  - border-radius: 22px
+  - overflow: hidden
+  - height: 160px
+  - position: relative
+  - background: '[[[ const p1=parseFloat(states[''sensor.eveus_1_power_2'']?.state??0);const p2=parseFloat(states[''sensor.eveus_2_power'']?.state??0);return (p1+p2)>50?''linear-gradient(135deg,#0a2a15 0%,#0d5c2a 55%,#1a8a3f 100%)'':''linear-gradient(135deg,#0d1f33 0%,#1a3a5c 55%,#1e5799 100%)''; ]]]'
+  - animation: '[[[ const p1=parseFloat(states[''sensor.eveus_1_power_2'']?.state??0);const p2=parseFloat(states[''sensor.eveus_2_power'']?.state??0);return (p1+p2)>50?''glow-ev 2.5s ease-in-out infinite'':''glow-idle 3s ease-in-out infinite''; ]]]'
+  custom_fields:
+    info:
+    - position: absolute
+    - top: '0'
+    - left: '0'
+    - right: '0'
+    - padding: 16px 18px 0
+    - z-index: '2'
+    - pointer-events: none
+    waves:
+    - position: absolute
+    - bottom: '0'
+    - left: '0'
+    - right: '0'
+    - height: 60px
+    - overflow: hidden
+    - z-index: '1'
+    - pointer-events: none
+custom_fields:
+  info: '[[[ const p1=parseFloat(states[''sensor.eveus_1_power_2'']?.state??0);const p2=parseFloat(states[''sensor.eveus_2_power'']?.state??0);const total=p1+p2;const st1=states[''sensor.eveus_1_state_2'']?.state??'''';const st2=states[''sensor.eveus_2_state'']?.state??'''';const e1=parseFloat(states[''sensor.eveus_1_session_energy_2'']?.state??0);const e2=parseFloat(states[''sensor.eveus_2_session_energy'']?.state??0);const charging=total>50;const chip=(on,icon,label)=>`<span style="background:rgba(255,255,255,${on?''0.22'':''0.07''});border:1px solid rgba(255,255,255,${on?''0.45'':''0.18''});color:rgba(255,255,255,${on?''1'':''0.45''});padding:3px 10px;border-radius:30px;font-size:0.7em;font-weight:600;white-space:nowrap">${icon} ${label}</span>`;return `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div style="font-size:1.25em;font-weight:700;color:#fff;margin-bottom:7px">⚡ Зарядки EV</div><div style="display:flex;gap:5px;flex-wrap:wrap">${chip(p1>50,''🚗'',p1>50?''Зарядка 1 заряджає'':st1===''Charge Complete''?''Зарядка 1 заряджена'':''Зарядка 1'')}${chip(p2>50,''🚙'',p2>50?''Зарядка 2 заряджає'':st2===''Charge Complete''?''Зарядка 2 заряджений'':''Зарядка 2'')}</div><div style="display:flex;gap:12px;margin-top:8px">${charging?`<span style="color:rgba(255,255,255,0.7);font-size:0.78em">⚡ ${(total/1000).toFixed(1)} кВт</span>`:''''}<span style="color:rgba(255,255,255,0.7);font-size:0.78em">🔋 ${(e1+e2).toFixed(1)} кВт·г сесія</span></div></div><div style="text-align:right;flex-shrink:0"><div style="font-size:2.8em;font-weight:700;color:#fff;line-height:1">${charging?(total/1000).toFixed(1):''—''}</div><div style="color:rgba(255,255,255,0.55);font-size:0.78em;margin-top:2px">${charging?''кВт'':''не заряджає''}</div></div></div>`; ]]]'
+  waves: '[[[ const p1=parseFloat(states[''sensor.eveus_1_power_2'']?.state??0);const p2=parseFloat(states[''sensor.eveus_2_power'']?.state??0);const charging=(p1+p2)>50;const spd1=charging?''4s'':''8s'';const spd2=charging?''6s'':''11s'';const c=charging?''39,174,96'':''30,120,200'';return `<svg style="position:absolute;bottom:0;left:0;width:200%;height:100%;animation:wave1 ${spd1} linear infinite" viewBox="0 0 200 32" preserveAspectRatio="none"><path d="M0,16 C20,6 40,26 60,16 C80,6 100,26 120,16 C140,6 160,26 180,16 C200,6 200,16 200,16 L200,32 L0,32 Z" fill="rgba(${c},0.45)"/></svg><svg style="position:absolute;bottom:0;left:0;width:220%;height:80%;animation:wave2 ${spd2} linear infinite reverse" viewBox="0 0 200 32" preserveAspectRatio="none"><path d="M0,20 C25,10 45,30 70,20 C95,10 115,30 140,20 C165,10 185,30 200,20 L200,32 L0,32 Z" fill="rgba(${c},0.28)"/></svg>`; ]]]'

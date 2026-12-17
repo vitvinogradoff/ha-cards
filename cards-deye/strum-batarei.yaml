@@ -1,0 +1,33 @@
+# Струм батареї
+#
+# Потрібні сутності — заміни на свої:
+#   sensor.inverter_20_battery_current
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: sensor.inverter_20_battery_current
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: more-info
+grid_options:
+  columns: 6
+  rows: auto
+extra_styles: "\n    @keyframes ring-spin{from{stroke-dashoffset:0}to{stroke-dashoffset:-345}}\n    @keyframes ring-glow-g{0%,100%{filter:drop-shadow(0 0 4px rgba(0,220,120,0.7))}50%{filter:drop-shadow(0 0 12px rgba(0,220,120,1))}}\n    @keyframes ring-glow-r{0%,100%{filter:drop-shadow(0 0 4px rgba(255,80,80,0.7))}50%{filter:drop-shadow(0 0 12px rgba(255,80,80,1))}}\n    @keyframes center-pulse{0%,100%{opacity:0.9;transform:scale(0.97)}50%{opacity:1;transform:scale(1.03)}}\n    @keyframes bc-glow-g{0%,100%{box-shadow:0 4px 24px rgba(0,220,120,0.2)}50%{box-shadow:0 4px 44px rgba(0,220,120,0.5)}}\n    @keyframes bc-glow-r{0%,100%{box-shadow:0 4px 24px rgba(255,80,80,0.2)}50%{box-shadow:0 4px 44px rgba(255,80,80,0.5)}}\n  "
+styles:
+  card:
+  - border-radius: 20px
+  - padding: '0'
+  - overflow: hidden
+  - height: 160px
+  - background: '[[[ const a=parseFloat(entity.state); return a<-1?''linear-gradient(160deg,#041209,#071f10)'':a>1?''linear-gradient(160deg,#120404,#1f0707)'':''linear-gradient(160deg,#0c0c0c,#141414)''; ]]]'
+  - animation: '[[[ const a=parseFloat(entity.state); return a<-1?''bc-glow-g 3s ease-in-out infinite'':a>1?''bc-glow-r 3s ease-in-out infinite'':''none''; ]]]'
+  custom_fields:
+    body:
+    - position: absolute
+    - inset: '0'
+    - overflow: hidden
+custom_fields:
+  body: "[[[\n      const a = parseFloat(entity.state);\n      const charging = a < -1, discharging = a > 1;\n      const aAbs = Math.abs(a);\n      const rgb = charging ? '0,220,120' : discharging ? '255,80,80' : '100,100,100';\n      const pct = Math.min(aAbs / 370 * 100, 99.9);\n      const label = charging ? '⬆ ЗАРЯД' : discharging ? '⬇ РОЗРЯД' : '— ПРОСТІЙ';\n      const active = aAbs > 1;\n\n      // Кільце: R=52, circumference=327\n      const R = 52, cx = 80, cy = 80;\n      const circ = 2 * Math.PI * R;\n      const dash = (pct / 100 * circ).toFixed(1);\n      const gap  = (circ - parseFloat(dash)).toFixed(1);\n\n      // Декоративне кільце що крутиться (зовнішнє)\n      const spinDash = (circ * 0.08).toFixed(1);\n      const spinGap  = (circ * 0.92).toFixed(1);\n      const glowAnim = charging ? 'ring-glow-g' : discharging ? 'ring-glow-r' : 'none';\n\n      // Мітки на кільці (0%, 25%, 50%, 75%)\n      const toRad = d => d * Math.PI / 180;\n      const tickMarks = [0,25,50,75].map(v => {\n        const a2 = toRad(-90 + v/100*360);\n        const x1 = (cx+(R-8)*Math.cos(a2)).toFixed(1), y1 = (cy+(R-8)*Math.sin(a2)).toFixed(1);\n        const x2 = (cx+(R+8)*Math.cos(a2)).toFixed(1), y2 = (cy+(R+8)*Math.sin(a2)).toFixed(1);\n        return '<line x1=\"'+x1+'\" y1=\"'+y1+'\" x2=\"'+x2+'\" y2=\"'+y2+'\" stroke=\"rgba('+rgb+',0.2)\" stroke-width=\"1.5\"/>';\n      }).join('');\n\n      return '<div style=\"width:100%;height:160px;overflow:hidden;position:relative;font-family:monospace\">'\n        + '<svg width=\"160\" height=\"160\" viewBox=\"0 0 160 160\" style=\"position:absolute;left:0;top:0\">'\n          // Фонове кільце\n          + '<circle cx=\"'+cx+'\" cy=\"'+cy+'\" r=\"'+R+'\" fill=\"none\" stroke=\"rgba('+rgb+',0.08)\" stroke-width=\"14\"/>'\n          // Активне кільце (прогрес)\n          + '<circle cx=\"'+cx+'\" cy=\"'+cy+'\" r=\"'+R+'\" fill=\"none\" stroke=\"rgba('+rgb+',0.9)\" stroke-width=\"14\"'\n            + ' stroke-dasharray=\"'+dash+' '+gap+'\"'\n            + ' stroke-linecap=\"round\"'\n            + ' transform=\"rotate(-90 '+cx+' '+cy+')\"'\n            + ' style=\"transition:stroke-dasharray 0.8s ease;'+( active?'animation:'+glowAnim+' 2s ease-in-out infinite':'')+'\"/>'\n          // Декоративне зовнішнє кільце що обертається\n          + (active ? '<circle cx=\"'+cx+'\" cy=\"'+cy+'\" r=\"'+(R+12)+'\" fill=\"none\" stroke=\"rgba('+rgb+',0.25)\" stroke-width=\"2\"'\n            + ' stroke-dasharray=\"'+spinDash+' '+spinGap+'\" stroke-linecap=\"round\"'\n            + ' style=\"animation:ring-spin '+(charging?'3':'2.5')+'s linear infinite\"/>' : '')\n          // Внутрішнє коло з glow\n          + '<circle cx=\"'+cx+'\" cy=\"'+cy+'\" r=\"36\" fill=\"rgba('+rgb+',0.06)\"/>'\n          // Внутрішній текст\n          + '<text x=\"'+cx+'\" y=\"'+(cy-10)+'\" text-anchor=\"middle\" style=\"font-size:20px;font-weight:700;fill:white;font-family:monospace\">' + aAbs.toFixed(1) + '</text>'\n          + '<text x=\"'+cx+'\" y=\"'+(cy+6)+'\" text-anchor=\"middle\" style=\"font-size:10px;fill:rgba(255,255,255,0.4);font-family:monospace\">Ампер</text>'\n          + '<text x=\"'+cx+'\" y=\"'+(cy+20)+'\" text-anchor=\"middle\" style=\"font-size:9px;font-weight:700;fill:rgb('+rgb+');font-family:monospace\">' + label + '</text>'\n          + tickMarks\n        + '</svg>'\n        // Права частина\n        + '<div style=\"position:absolute;left:168px;top:0;bottom:0;right:8px;display:flex;flex-direction:column;justify-content:center\">'\n          + '<div style=\"font-size:9px;letter-spacing:2px;color:rgba('+rgb+',0.5)\">BAT CURRENT</div>'\n          + '<div style=\"font-size:9px;color:rgba(255,255,255,0.2);margin-top:8px\">MAX 370A</div>'\n          + '<div style=\"font-size:12px;color:rgba(255,255,255,0.35);margin-top:4px\">' + pct.toFixed(1) + '%</div>'\n          + '<div style=\"height:2px;background:rgba(255,255,255,0.06);border-radius:1px;margin-top:6px\">'\n            + '<div style=\"height:100%;width:'+pct+'%;background:rgb('+rgb+');border-radius:1px;box-shadow:0 0 6px rgba('+rgb+',0.8);transition:width 0.8s ease\"></div>'\n          + '</div>'\n        + '</div>'\n      + '</div>';\n    ]]]"

@@ -1,0 +1,310 @@
+# Зволожувач: бак, пара, режими, фільтр
+#
+# Потрібні сутності — заміни на свої:
+#   binary_sensor.zvolozhuvach_vitalnia_water_tank
+#   fan.zvolozhuvach_vitalnia
+#   humidifier.zvolozhuvach_vitalnia
+#   sensor.klimat_vitalnia_humidity
+#   sensor.klimat_vitalnia_temperature
+#   sensor.zvolozhuvach_vitalnia_indoor_allergen_index
+#   sensor.zvolozhuvach_vitalnia_nanoprotect_filter
+#   sensor.zvolozhuvach_vitalnia_pm2_5
+#   sensor.zvolozhuvach_vitalnia_pre_filter
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: humidifier.zvolozhuvach_vitalnia
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: more-info
+grid_options:
+  columns: 12
+  rows: auto
+extra_styles: "\n@keyframes cardGlow{0%,100%{box-shadow:0 0 25px rgba(0,180,255,0.1),inset 0 0 20px rgba(0,180,255,0.04)}50%{box-shadow:0 0 45px rgba(0,180,255,0.18),inset 0 0 30px rgba(0,180,255,0.07)}}\n    "
+styles:
+  card:
+  - border-radius: 24px
+  - padding: '0'
+  - overflow: hidden
+  - height: 260px
+  - background: "[[[\n                const fanEnt = states['fan.zvolozhuvach_vitalnia'];\n                const m = fanEnt ? (fanEnt.attributes.preset_mode || 'auto') : 'auto';\n                const bg = {\n                    auto:'linear-gradient(160deg,#04101a 0%,#081c2e 30%,#0a2035 60%,#061520 100%)',\n                    sleep:'linear-gradient(160deg,#0a0614 0%,#120c22 30%,#160e38 60%,#0c081c 100%)',\n                    medium:'linear-gradient(160deg,#04140c 0%,#082214 30%,#0a2a20 60%,#061a0e 100%)',\n                    turbo:'linear-gradient(160deg,#160c04 0%,#221406 30%,#2a1c0c 60%,#1a1006 100%)'\n                };\n                return entity.state==='on' ? (bg[m]||bg.auto) : 'linear-gradient(160deg,#0e1014 0%,#121418 50%,#0e1014 100%)';\n            ]]]"
+  - animation: '[[[ return entity.state===''on'' ? ''cardGlow 4s ease-in-out infinite'' : ''none'' ]]]'
+  - border: "[[[\n                const cc = {auto:'rgba(0,180,255,',sleep:'rgba(139,124,255,',medium:'rgba(0,212,170,',turbo:'rgba(255,112,67,'};\n                const fanEnt = states['fan.zvolozhuvach_vitalnia'];\n                const m = fanEnt ? (fanEnt.attributes.preset_mode || 'auto') : 'auto';\n                const c = cc[m]||cc.auto;\n                return entity.state==='on' ? '1px solid '+c+'0.15)' : '1px solid rgba(255,255,255,0.04)';\n            ]]]"
+  - position: relative
+  - transition: background 0.8s ease
+  custom_fields:
+    visual:
+    - position: absolute
+    - inset: '0'
+    - pointer-events: none
+    - z-index: '1'
+    hminus:
+    - position: absolute
+    - bottom: 52%
+    - left: '[[[ return window.innerWidth < 600 ? ''calc(22% - 3px)'' : ''22%'' ]]]'
+    - z-index: '10'
+    - pointer-events: auto
+    hplus:
+    - position: absolute
+    - bottom: 52%
+    - left: 54%
+    - z-index: '10'
+    - pointer-events: auto
+    modes:
+    - position: absolute
+    - bottom: 4%
+    - left: 20%
+    - right: 2%
+    - z-index: '10'
+    - pointer-events: auto
+custom_fields:
+  visual: "[[[\n  const isOn = entity.state === 'on';\n  const fanEnt = states['fan.zvolozhuvach_vitalnia'];\n  const mode = fanEnt ? (fanEnt.attributes.preset_mode || 'auto') : 'auto';\n  const tgt = entity.attributes.humidity || 50;\n  const action = entity.attributes.action || 'idle';\n  const mist = isOn;\n\n  const pm25 = states['sensor.zvolozhuvach_vitalnia_pm2_5'] ? parseInt(states['sensor.zvolozhuvach_vitalnia_pm2_5'].state) : 0;\n  const allergen = states['sensor.zvolozhuvach_vitalnia_indoor_allergen_index'] ? states['sensor.zvolozhuvach_vitalnia_indoor_allergen_index'].state : '—';\n  const temp = states['sensor.klimat_vitalnia_temperature'] ? states['sensor.klimat_vitalnia_temperature'].state : '—';\n  const curHum = states['sensor.klimat_vitalnia_humidity'] ? states['sensor.klimat_vitalnia_humidity'].state : '—';\n  const wOk = states['binary_sensor.zvolozhuvach_vitalnia_water_tank'].state === 'on';\n  const nF = states['sensor.zvolozhuvach_vitalnia_nanoprotect_filter'] ? states['sensor.zvolozhuvach_vitalnia_nanoprotect_filter'].state : '0';\n  const pF = states['sensor.zvolozhuvach_vitalnia_pre_filter'] ? states['sensor.zvolozhuvach_vitalnia_pre_filter'].state : '0';\n\n  const cc = {auto:'#00b4ff',sleep:'#8b7cff',medium:'#00d4aa',turbo:'#ff7043'};\n  const mc = isOn ? (cc[mode]||'#00b4ff') : '#555';\n  const fanSpeed = {auto:'2s',sleep:'4s',medium:'1.5s',turbo:'0.7s'};\n  const fs = isOn ? (fanSpeed[mode]||'2s') : '0s';\n\n  // PM2.5 quality\n  const pmColor = pm25 <= 12 ? '#4caf50' : pm25 <= 35 ? '#ffc107' : pm25 <= 55 ? '#ff9800' : '#f44336';\n  const pmLabel = pm25 <= 12 ? 'Чисте' : pm25 <= 35 ? 'Норм' : pm25 <= 55 ? 'Погане' : 'Небезп';\n  // AQI arc angle (0-270 degrees, where 0=perfect, 270=terrible)\n  const pmMax = 150;\n  const pmAngle = Math.min(270, (pm25 / pmMax) * 270);\n  // Allergen color\n  const algVal = parseInt(allergen) || 0;\n  const algColor = algVal <= 3 ? '#4caf50' : algVal <= 6 ? '#ffc107' : '#ff9800';\n\n  const isMob = window.innerWidth < 600;\n  let h = '';\n\n  // === FULL CARD SVG — everything is one SVG canvas ===\n  h += '<svg viewBox=\"-40 0 480 260\" style=\"width:100%;height:100%;position:absolute;inset:0\" xmlns=\"http://www.w3.org/2000/svg\">';\n\n  // === DEFS ===\n  h += '<defs>';\n  // Background gradient\n  h += '<linearGradient id=\"bgGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">';\n  if(isOn) {\n    h += '<stop offset=\"0%\" stop-color=\"'+mc+'\" stop-opacity=\"0.1\"/>';\n    h += '<stop offset=\"30%\" stop-color=\"'+mc+'\" stop-opacity=\"0.07\"/>';\n    h += '<stop offset=\"60%\" stop-color=\"'+mc+'\" stop-opacity=\"0.04\"/>';\n    h += '<stop offset=\"100%\" stop-color=\"'+mc+'\" stop-opacity=\"0.02\"/>';\n  } else {\n    h += '<stop offset=\"0%\" stop-color=\"#fff\" stop-opacity=\"0.02\"/>';\n    h += '<stop offset=\"100%\" stop-color=\"#fff\" stop-opacity=\"0.01\"/>';\n  }\n  h += '</linearGradient>';\n\n  // Device body gradient (cylindrical 3D)\n  h += '<linearGradient id=\"devBody\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">';\n  h += '<stop offset=\"0%\" stop-color=\"rgba(255,255,255,0.12)\"/>';\n  h += '<stop offset=\"15%\" stop-color=\"rgba(255,255,255,0.08)\"/>';\n  h += '<stop offset=\"40%\" stop-color=\"rgba(255,255,255,0.04)\"/>';\n  h += '<stop offset=\"70%\" stop-color=\"rgba(255,255,255,0.02)\"/>';\n  h += '<stop offset=\"100%\" stop-color=\"rgba(0,0,0,0.08)\"/>';\n  h += '</linearGradient>';\n\n  // AQI arc gradient\n  h += '<linearGradient id=\"aqiGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">';\n  h += '<stop offset=\"0%\" stop-color=\"#4caf50\"/>';\n  h += '<stop offset=\"40%\" stop-color=\"#ffc107\"/>';\n  h += '<stop offset=\"70%\" stop-color=\"#ff9800\"/>';\n  h += '<stop offset=\"100%\" stop-color=\"#f44336\"/>';\n  h += '</linearGradient>';\n\n  // Glow filter\n  h += '<filter id=\"glow\"><feGaussianBlur stdDeviation=\"3\" result=\"blur\"/><feMerge><feMergeNode in=\"blur\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter>';\n  h += '<filter id=\"glowBig\"><feGaussianBlur stdDeviation=\"6\" result=\"blur\"/><feMerge><feMergeNode in=\"blur\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter>';\n  h += '<filter id=\"glowSm\"><feGaussianBlur stdDeviation=\"2\" result=\"blur\"/><feMerge><feMergeNode in=\"blur\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter>';\n\n  // Clip for device mesh\n  h += '<clipPath id=\"meshC\"><rect x=\"87\" y=\"90\" width=\"46\" height=\"65\" rx=\"6\"/></clipPath>';\n  h += '</defs>';\n\n  // Background handled by CSS card gradient, no SVG rect needed\n\n  // === FLOATING PARTICLES (air quality visualization) ===\n  if(isOn) {\n    // Particles float around — more particles = worse air\n    const pCount = Math.min(20, 5 + Math.floor(pm25 / 5));\n    for(let i = 0; i < pCount; i++) {\n      const px = 20 + (i * 137) % 360;\n      const py = 20 + (i * 89) % 220;\n      const ps = 1 + (i % 3) * 0.8;\n      const dur = 4 + (i % 5) * 1.5;\n      const delay = (i * 0.7) % 3;\n      const drift = 15 + (i % 4) * 10;\n      h += '<circle cx=\"'+px+'\" cy=\"'+py+'\" r=\"'+ps+'\" fill=\"'+pmColor+'\" opacity=\"0\">';\n      h += '<animate attributeName=\"opacity\" values=\"0;0.3;0.15;0\" dur=\"'+dur+'s\" begin=\"'+delay+'s\" repeatCount=\"indefinite\"/>';\n      h += '<animate attributeName=\"cy\" values=\"'+py+';'+(py-drift)+';'+py+'\" dur=\"'+dur+'s\" begin=\"'+delay+'s\" repeatCount=\"indefinite\"/>';\n      h += '<animate attributeName=\"cx\" values=\"'+px+';'+(px + (i%2?10:-10))+';'+px+'\" dur=\"'+(dur*1.3)+'s\" begin=\"'+delay+'s\" repeatCount=\"indefinite\"/>';\n      h += '</circle>';\n    }\n  }\n\n  // ============================================================\n  // LEFT SIDE: DEVICE (centered at x=110, shifted left by 100)\n  // ============================================================\n  const cx = 113, cy = 130;\n  const devOp = isOn ? 1 : 0.35;\n  const devShift = -112 + (isMob ? 5 : 0);\n  const devDown = 29;\n\n  h += '<g opacity=\"'+devOp+'\" transform=\"translate('+devShift+','+devDown+')\">';\n\n  // Floor shadow / reflection\n  h += '<ellipse cx=\"'+cx+'\" cy=\"215\" rx=\"40\" ry=\"8\" fill=\"rgba(0,0,0,0.2)\"/>';\n  if(isOn) {\n    h += '<ellipse cx=\"'+cx+'\" cy=\"215\" rx=\"35\" ry=\"6\" fill=\"'+mc+'\" opacity=\"0.06\"><animate attributeName=\"rx\" values=\"30;40;30\" dur=\"3s\" repeatCount=\"indefinite\"/></ellipse>';\n  }\n\n  // === MAIN CYLINDER ===\n  h += '<rect x=\"85\" y=\"55\" width=\"56\" height=\"160\" rx=\"8\" fill=\"url(#devBody)\" stroke=\"rgba(255,255,255,0.12)\" stroke-width=\"1\"/>';\n\n  // Left edge highlight\n  h += '<rect x=\"87\" y=\"60\" width=\"3\" height=\"148\" rx=\"1.5\" fill=\"rgba(255,255,255,0.06)\"/>';\n  // Subtle arc reflection\n  h += '<path d=\"M91,65 Q89,130 91,200\" stroke=\"rgba(255,255,255,0.06)\" stroke-width=\"1.5\" fill=\"none\"/>';\n\n  // === TOP CAP (elliptical 3D top) ===\n  h += '<ellipse cx=\"'+cx+'\" cy=\"55\" rx=\"28\" ry=\"10\" fill=\"rgba(255,255,255,0.04)\" stroke=\"rgba(255,255,255,0.12)\" stroke-width=\"0.8\"/>';\n\n  // Air outlet — concentric rings\n  for(let r = 4; r <= 18; r += 4) {\n    h += '<ellipse cx=\"'+cx+'\" cy=\"55\" rx=\"'+r+'\" ry=\"'+(r*0.4)+'\" fill=\"none\" stroke=\"'+(isOn?mc:'#555')+'\" stroke-width=\"0.6\" opacity=\"'+(isOn?0.4:0.15)+'\"/>';\n  }\n\n  // Spinning fan\n  h += '<g>';\n  if(isOn) h += '<animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 '+cx+' 55\" to=\"360 '+cx+' 55\" dur=\"'+fs+'\" repeatCount=\"indefinite\"/>';\n  for(let i = 0; i < 5; i++) {\n    const a = i * 72 * Math.PI / 180;\n    const a2 = (i * 72 + 45) * Math.PI / 180;\n    const x1 = cx + 2*Math.cos(a), y1 = 55 + 0.8*Math.sin(a);\n    const x2 = cx + 12*Math.cos(a), y2 = 55 + 4.8*Math.sin(a);\n    const x3 = cx + 12*Math.cos(a2), y3 = 55 + 4.8*Math.sin(a2);\n    h += '<path d=\"M'+x1.toFixed(1)+','+y1.toFixed(1)+' L'+x2.toFixed(1)+','+y2.toFixed(1)+' Q'+(cx+10*Math.cos((a+a2)/2)).toFixed(1)+','+(55+4*Math.sin((a+a2)/2)).toFixed(1)+' '+x3.toFixed(1)+','+y3.toFixed(1)+' Z\" fill=\"'+mc+'55\"/>';\n  }\n  h += '</g>';\n\n  // Outlet glow\n  if(mist) {\n    h += '<ellipse cx=\"'+cx+'\" cy=\"52\" rx=\"20\" ry=\"6\" fill=\"'+mc+'\" opacity=\"0.12\" filter=\"url(#glow)\"><animate attributeName=\"opacity\" values=\"0.08;0.2;0.08\" dur=\"2s\" repeatCount=\"indefinite\"/></ellipse>';\n  }\n\n  // === AQI LED RING ===\n  const ringY = 75;\n  h += '<rect x=\"85\" y=\"'+ringY+'\" width=\"56\" height=\"3\" fill=\"rgba(0,0,0,0.3)\"/>';\n  if(isOn) {\n    h += '<rect x=\"86\" y=\"'+(ringY+0.5)+'\" width=\"54\" height=\"2\" rx=\"1\" fill=\"'+pmColor+'\" opacity=\"0.2\"><animate attributeName=\"opacity\" values=\"0.15;0.35;0.15\" dur=\"2s\" repeatCount=\"indefinite\"/></rect>';\n    for(let x = 90; x <= 136; x += 4) {\n      h += '<circle cx=\"'+x+'\" cy=\"'+(ringY+1.5)+'\" r=\"0.7\" fill=\"'+pmColor+'\"><animate attributeName=\"opacity\" values=\"0.3;0.9;0.3\" dur=\"1.5s\" repeatCount=\"indefinite\" begin=\"'+(x*0.01)+'s\"/></circle>';\n    }\n  }\n\n  // === MESH AREA (perforated intake) ===\n  h += '<rect x=\"87\" y=\"90\" width=\"52\" height=\"65\" rx=\"6\" fill=\"rgba(0,0,0,0.08)\"/>';\n  for(let row = 0; row < 7; row++) {\n    for(let col = 0; col < 6; col++) {\n      const mx = 94 + col * 9 + (row % 2) * 4.5;\n      const my = 96 + row * 9;\n      if(mx < 136) {\n        h += '<circle cx=\"'+mx+'\" cy=\"'+my+'\" r=\"1.5\" fill=\"rgba(255,255,255,0.03)\" stroke=\"rgba(255,255,255,0.06)\" stroke-width=\"0.3\"/>';\n      }\n    }\n  }\n\n  // Airflow animation through mesh\n  if(isOn) {\n    for(let i = 0; i < 3; i++) {\n      const ay = 98 + i * 20;\n      h += '<line x1=\"80\" y1=\"'+ay+'\" x2=\"90\" y2=\"'+ay+'\" stroke=\"'+mc+'\" stroke-width=\"0.8\" stroke-linecap=\"round\" opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0.4;0\" dur=\"'+(2+i*0.5)+'s\" begin=\"'+(i*0.6)+'s\" repeatCount=\"indefinite\"/><animate attributeName=\"x1\" values=\"78;88\" dur=\"'+(2+i*0.5)+'s\" begin=\"'+(i*0.6)+'s\" repeatCount=\"indefinite\"/></line>';\n      h += '<line x1=\"140\" y1=\"'+(ay+5)+'\" x2=\"130\" y2=\"'+(ay+5)+'\" stroke=\"'+mc+'\" stroke-width=\"0.8\" stroke-linecap=\"round\" opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0.35;0\" dur=\"'+(2.3+i*0.4)+'s\" begin=\"'+(i*0.5+0.3)+'s\" repeatCount=\"indefinite\"/><animate attributeName=\"x1\" values=\"142;132\" dur=\"'+(2.3+i*0.4)+'s\" begin=\"'+(i*0.5+0.3)+'s\" repeatCount=\"indefinite\"/></line>';\n    }\n  }\n\n  // === WATER WINDOW ===\n  const wwY = 165;\n  if(wOk) {\n    h += '<rect x=\"91\" y=\"'+wwY+'\" width=\"44\" height=\"35\" rx=\"4\" fill=\"rgba(0,0,0,0.2)\" stroke=\"rgba(255,255,255,0.15)\" stroke-width=\"0.8\"/>';\n    // Water body\n    h += '<rect x=\"93\" y=\"'+(wwY+14)+'\" width=\"40\" height=\"19\" rx=\"3\" fill=\"'+mc+'\" opacity=\"0.2\"/>';\n    h += '<rect x=\"93\" y=\"'+(wwY+24)+'\" width=\"40\" height=\"9\" rx=\"2\" fill=\"'+mc+'\" opacity=\"0.1\"/>';\n    if(isOn) {\n      // Wave animation\n      h += '<path fill=\"'+mc+'\" opacity=\"0.35\"><animate attributeName=\"d\" values=\"M93,'+(wwY+14)+' Q103,'+(wwY+11)+' 113,'+(wwY+14)+' Q123,'+(wwY+17)+' 133,'+(wwY+14)+' L133,'+(wwY+17)+' L93,'+(wwY+17)+' Z;M93,'+(wwY+15)+' Q103,'+(wwY+18)+' 113,'+(wwY+14)+' Q123,'+(wwY+11)+' 133,'+(wwY+15)+' L133,'+(wwY+17)+' L93,'+(wwY+17)+' Z;M93,'+(wwY+14)+' Q103,'+(wwY+11)+' 113,'+(wwY+14)+' Q123,'+(wwY+17)+' 133,'+(wwY+14)+' L133,'+(wwY+17)+' L93,'+(wwY+17)+' Z\" dur=\"2s\" repeatCount=\"indefinite\"/></path>';\n      // Caustic\n      h += '<ellipse cx=\"105\" cy=\"'+(wwY+22)+'\" rx=\"6\" ry=\"3\" fill=\"'+mc+'\" opacity=\"0.1\"><animate attributeName=\"cx\" values=\"102;118;102\" dur=\"4s\" repeatCount=\"indefinite\"/><animate attributeName=\"opacity\" values=\"0.06;0.15;0.06\" dur=\"3s\" repeatCount=\"indefinite\"/></ellipse>';\n    } else {\n      h += '<line x1=\"93\" y1=\"'+(wwY+14)+'\" x2=\"133\" y2=\"'+(wwY+14)+'\" stroke=\"'+mc+'44\" stroke-width=\"0.8\"/>';\n    }\n    // Water level mark\n    h += '<line x1=\"89\" y1=\"'+(wwY+14)+'\" x2=\"92\" y2=\"'+(wwY+14)+'\" stroke=\"'+mc+'77\" stroke-width=\"1\"/>';\n  } else {\n    h += '<rect x=\"91\" y=\"'+wwY+'\" width=\"44\" height=\"35\" rx=\"4\" fill=\"rgba(0,0,0,0.2)\" stroke=\"rgba(255,80,80,0.3)\" stroke-width=\"1\"/>';\n    h += '<text x=\"'+cx+'\" y=\"'+(wwY+20)+'\" text-anchor=\"middle\" fill=\"#ff5252\" font-size=\"11\" font-weight=\"700\">ПУСТИЙ</text>';\n  }\n\n  // === POWER LED ===\n  h += '<circle cx=\"'+cx+'\" cy=\"85\" r=\"1.5\" fill=\"'+(isOn?mc:'#333')+'\"/>';\n  if(isOn) {\n    h += '<circle cx=\"'+cx+'\" cy=\"85\" r=\"4\" fill=\"'+mc+'\" opacity=\"0.15\" filter=\"url(#glowSm)\"><animate attributeName=\"r\" values=\"3;5;3\" dur=\"2s\" repeatCount=\"indefinite\"/></circle>';\n  }\n\n  // === BASE ===\n  h += '<rect x=\"83\" y=\"210\" width=\"60\" height=\"5\" rx=\"2.5\" fill=\"rgba(255,255,255,0.04)\" stroke=\"rgba(255,255,255,0.08)\" stroke-width=\"0.6\"/>';\n\n  // === BODY PULSE ===\n  if(isOn) {\n    h += '<rect x=\"85\" y=\"55\" width=\"56\" height=\"160\" rx=\"8\" fill=\"none\" stroke=\"'+mc+'\" stroke-width=\"0.8\"><animate attributeName=\"stroke-opacity\" values=\"0;0.1;0\" dur=\"3s\" repeatCount=\"indefinite\"/></rect>';\n  }\n\n  // Right shadow\n  h += '<rect x=\"136\" y=\"60\" width=\"4\" height=\"148\" rx=\"2\" fill=\"rgba(0,0,0,0.1)\"/>';\n\n  h += '</g>'; // close device group\n\n  // === DUST PARTICLES flying toward device (intake) ===\n  if(isOn) {\n    const dCx = cx + devShift; // device center X in global coords\n    const dMeshTop = 90 + devDown;\n    const dMeshBot = 155 + devDown;\n    // Dust from left side\n    for(let i = 0; i < 12; i++) {\n      const startX = dCx - 50 - i * 8 - (i % 3) * 5;\n      const startY = dMeshTop + 5 + (i * 11) % 60;\n      const endX = dCx - 28;\n      const endY = dMeshTop + 8 + (i * 9) % 50;\n      const sz = 1 + (i % 4) * 0.5;\n      const dur = 2 + (i % 5) * 0.6;\n      const delay = (i * 0.4) % 3;\n      const cols = ['rgba(200,180,140,','rgba(180,160,120,','rgba(220,200,160,','rgba(170,150,110,'];\n      const dustCol = cols[i % 4];\n      h += '<circle r=\"'+sz+'\" fill=\"'+dustCol+'0.7)\">';\n      h += '<animate attributeName=\"cx\" values=\"'+startX+';'+endX+'\" dur=\"'+dur+'s\" begin=\"'+delay+'s\" repeatCount=\"indefinite\"/>';\n      h += '<animate attributeName=\"cy\" values=\"'+startY+';'+endY+'\" dur=\"'+dur+'s\" begin=\"'+delay+'s\" repeatCount=\"indefinite\"/>';\n      h += '<animate attributeName=\"opacity\" values=\"0.6;0.4;0\" dur=\"'+dur+'s\" begin=\"'+delay+'s\" repeatCount=\"indefinite\"/>';\n      h += '<animate attributeName=\"r\" values=\"'+sz+';'+(sz*0.3)+'\" dur=\"'+dur+'s\" begin=\"'+delay+'s\" repeatCount=\"indefinite\"/>';\n      h += '</circle>';\n    }\n    // Dust from right side\n    for(let i = 0; i < 4; i++) {\n      const startX = dCx + 60 + i * 10;\n      const startY = dMeshTop + 15 + (i * 19) % 40;\n      const endX = dCx + 28;\n      const endY = dMeshTop + 12 + (i * 14) % 42;\n      const sz = 1 + (i % 3) * 0.5;\n      const dur = 2.8 + (i % 3) * 0.6;\n      const delay = (i * 0.6) % 2;\n      h += '<circle r=\"'+sz+'\" fill=\"rgba(190,170,130,0.6)\">';\n      h += '<animate attributeName=\"cx\" values=\"'+startX+';'+endX+'\" dur=\"'+dur+'s\" begin=\"'+delay+'s\" repeatCount=\"indefinite\"/>';\n      h += '<animate attributeName=\"cy\" values=\"'+startY+';'+endY+'\" dur=\"'+dur+'s\" begin=\"'+delay+'s\" repeatCount=\"indefinite\"/>';\n      h += '<animate attributeName=\"opacity\" values=\"0.5;0.3;0\" dur=\"'+dur+'s\" begin=\"'+delay+'s\" repeatCount=\"indefinite\"/>';\n      h += '<animate attributeName=\"r\" values=\"'+sz+';'+(sz*0.2)+'\" dur=\"'+dur+'s\" begin=\"'+delay+'s\" repeatCount=\"indefinite\"/>';\n      h += '</circle>';\n    }\n  }\n\n  // === STEAM / MIST PLUME from top (like ditiacha style) ===\n  if(mist) {\n    const topY = 55 + devDown;\n    const dCxM = cx + devShift;\n    // Mist glow base (removed — was too visible)\n    // 10 big mist clouds (matching ditiacha params)\n    const ps = [\n      [0,14,'3.2s','0.4s',0.15,-25,2],   [20,10,'2.8s','0.9s',0.12,30,2.2],\n      [-10,16,'3.6s','1.4s',0.12,-18,1.8], [30,12,'3.0s','0.7s',0.14,22,1.9],\n      [5,12,'3.8s','1.9s',0.1,-28,1.6],  [15,14,'2.6s','1.2s',0.12,12,2.1],\n      [-5,8,'3.4s','2.2s',0.1,-20,1.7], [25,10,'2.9s','0.5s',0.11,15,2],\n      [10,16,'3.5s','1.6s',0.1,-22,1.8], [2,8,'2.7s','1.1s',0.12,8,2.2],\n    ];\n    ps.forEach(p => {\n      const scx = dCxM + p[0];\n      const endY = topY - 60 - p[1];\n      const endX = scx + p[5];\n      h += '<circle cx=\"'+scx+'\" cy=\"'+endY+'\" r=\"'+(p[1]/2*p[6])+'\" fill=\"'+mc+'\" opacity=\"0\">';\n      h += '<animate attributeName=\"cy\" values=\"'+topY+';'+endY+'\" dur=\"'+p[2]+'\" begin=\"'+p[3]+'\" repeatCount=\"indefinite\" fill=\"freeze\"/>';\n      h += '<animate attributeName=\"cx\" values=\"'+scx+';'+endX+'\" dur=\"'+p[2]+'\" begin=\"'+p[3]+'\" repeatCount=\"indefinite\" fill=\"freeze\"/>';\n      h += '<animate attributeName=\"opacity\" values=\"0;0;'+p[4]+';'+(p[4]*0.3)+';0\" dur=\"'+p[2]+'\" begin=\"'+p[3]+'\" repeatCount=\"indefinite\" fill=\"freeze\"/>';\n      h += '<animate attributeName=\"r\" values=\"'+(p[1]/4)+';'+(p[1]/2)+';'+(p[1]/2*p[6])+'\" dur=\"'+p[2]+'\" begin=\"'+p[3]+'\" repeatCount=\"indefinite\" fill=\"freeze\"/>';\n      h += '</circle>';\n    });\n  }\n\n  // ============================================================\n  // RIGHT SIDE: RADIAL AQI GAUGE + SENSORS\n  // ============================================================\n  const gcx = 348, gcy = 110, gr = 50;\n\n  // === AQI ARC GAUGE ===\n  if(isOn) {\n    // Background arc (full 270°)\n    const startAngle = 135; // starts from bottom-left\n    const arcBg = describeArc(gcx, gcy, gr, startAngle, startAngle + 270);\n    h += '<path d=\"'+arcBg+'\" fill=\"none\" stroke=\"rgba(255,255,255,0.06)\" stroke-width=\"5\" stroke-linecap=\"round\"/>';\n\n    // Value arc\n    const valAngle = Math.max(1, pmAngle);\n    const arcVal = describeArc(gcx, gcy, gr, startAngle, startAngle + valAngle);\n    h += '<path d=\"'+arcVal+'\" fill=\"none\" stroke=\"url(#aqiGrad)\" stroke-width=\"5\" stroke-linecap=\"round\" filter=\"url(#glowSm)\" opacity=\"0.9\"/>';\n\n    // Tick marks\n    for(let t = 0; t <= 270; t += 45) {\n      const ta = (startAngle + t) * Math.PI / 180;\n      const tx1 = gcx + (gr+5) * Math.cos(ta);\n      const ty1 = gcy + (gr+5) * Math.sin(ta);\n      const tx2 = gcx + (gr+9) * Math.cos(ta);\n      const ty2 = gcy + (gr+9) * Math.sin(ta);\n      h += '<line x1=\"'+tx1.toFixed(1)+'\" y1=\"'+ty1.toFixed(1)+'\" x2=\"'+tx2.toFixed(1)+'\" y2=\"'+ty2.toFixed(1)+'\" stroke=\"rgba(255,255,255,0.15)\" stroke-width=\"1\"/>';\n    }\n\n    // Needle dot at current position\n    const needleA = (startAngle + valAngle) * Math.PI / 180;\n    const nx = gcx + gr * Math.cos(needleA);\n    const ny = gcy + gr * Math.sin(needleA);\n    h += '<circle cx=\"'+nx.toFixed(1)+'\" cy=\"'+ny.toFixed(1)+'\" r=\"4\" fill=\"'+pmColor+'\" filter=\"url(#glow)\"/>';\n    h += '<circle cx=\"'+nx.toFixed(1)+'\" cy=\"'+ny.toFixed(1)+'\" r=\"2\" fill=\"white\" opacity=\"0.8\"/>';\n  }\n\n  // === PM2.5 BIG NUMBER (center of gauge) ===\n  h += '<text x=\"'+gcx+'\" y=\"'+(gcy-8)+'\" text-anchor=\"middle\" fill=\"'+(isOn?pmColor:'#555')+'\" font-size=\"32\" font-weight=\"800\" font-family=\"sans-serif\">'+(isOn?pm25:'—')+'</text>';\n  h += '<text x=\"'+gcx+'\" y=\"'+(gcy+8)+'\" text-anchor=\"middle\" fill=\"'+(isOn?'rgba(255,255,255,0.5)':'rgba(255,255,255,0.2)')+'\" font-size=\"10\" font-weight=\"500\">PM2.5</text>';\n  if(isOn) {\n    h += '<text x=\"'+gcx+'\" y=\"'+(gcy+22)+'\" text-anchor=\"middle\" fill=\"'+pmColor+'\" font-size=\"11\" font-weight=\"600\">'+pmLabel+'</text>';\n  }\n\n  // === FLOATING SENSOR CHIPS (around gauge, spread out) ===\n\n  // Chip sizes: bigger on iPhone\n  const cW = isMob ? 50 : 40, cH = isMob ? 30 : 24, cR = isMob ? 9 : 7;\n  const cFs1 = isMob ? 16 : 13, cFs2 = isMob ? 8 : 6;\n  const cTy1 = isMob ? 2 : 1, cTy2 = isMob ? 13 : 10;\n\n  // Humidity chip (top right, above gauge)\n  const hcx = gcx + 48, hcy = gcy - 48;\n  h += '<rect x=\"'+(hcx-cW/2)+'\" y=\"'+(hcy-cH/2)+'\" width=\"'+cW+'\" height=\"'+cH+'\" rx=\"'+cR+'\" fill=\"rgba(0,180,255,0.1)\" stroke=\"rgba(0,180,255,0.25)\" stroke-width=\"0.8\"/>';\n  h += '<text x=\"'+hcx+'\" y=\"'+(hcy+cTy1)+'\" text-anchor=\"middle\" fill=\"rgba(0,180,255,0.9)\" font-size=\"'+cFs1+'\" font-weight=\"700\">'+curHum+'%</text>';\n  h += '<text x=\"'+hcx+'\" y=\"'+(hcy+cTy2)+'\" text-anchor=\"middle\" fill=\"rgba(0,180,255,0.5)\" font-size=\"'+cFs2+'\">волог</text>';\n\n  // Temperature chip (right of gauge)\n  const tcx = gcx + 55, tcy = gcy + 10;\n  h += '<rect x=\"'+(tcx-cW/2)+'\" y=\"'+(tcy-cH/2)+'\" width=\"'+cW+'\" height=\"'+cH+'\" rx=\"'+cR+'\" fill=\"rgba(255,160,50,0.1)\" stroke=\"rgba(255,160,50,0.2)\" stroke-width=\"0.8\"/>';\n  h += '<text x=\"'+tcx+'\" y=\"'+(tcy+cTy1)+'\" text-anchor=\"middle\" fill=\"rgba(255,160,50,0.85)\" font-size=\"'+cFs1+'\" font-weight=\"700\">'+temp+'°</text>';\n  h += '<text x=\"'+tcx+'\" y=\"'+(tcy+cTy2)+'\" text-anchor=\"middle\" fill=\"rgba(255,160,50,0.5)\" font-size=\"'+cFs2+'\">темп</text>';\n\n  // Allergen chip (below gauge, left)\n  const acx = gcx - 40, acy = gcy + 58;\n  h += '<rect x=\"'+(acx-cW/2)+'\" y=\"'+(acy-cH/2)+'\" width=\"'+cW+'\" height=\"'+cH+'\" rx=\"'+cR+'\" fill=\"'+algColor+'12\" stroke=\"'+algColor+'33\" stroke-width=\"0.8\"/>';\n  h += '<text x=\"'+acx+'\" y=\"'+(acy+cTy1)+'\" text-anchor=\"middle\" fill=\"'+algColor+'\" font-size=\"'+cFs1+'\" font-weight=\"700\" opacity=\"0.85\">'+allergen+'</text>';\n  h += '<text x=\"'+acx+'\" y=\"'+(acy+cTy2)+'\" text-anchor=\"middle\" fill=\"'+algColor+'\" font-size=\"'+cFs2+'\" opacity=\"0.5\">алерг</text>';\n\n  // === TARGET HUMIDITY (matching ditiacha layout) ===\n  const thx = 165, thy = 110;\n  const pctX = thx + (isMob ? 3 : 0), pctY = thy - (isMob ? 6 : 0);\n  h += '<text x=\"'+pctX+'\" y=\"'+pctY+'\" text-anchor=\"middle\" fill=\"'+(isOn?'#fff':'#555')+'\" font-size=\"52\" font-weight=\"700\" font-family=\"sans-serif\"'+(isOn?' filter=\"url(#glowSm)\"':'')+'>'+tgt+'<tspan font-size=\"22\" opacity=\"0.5\" font-weight=\"400\">%</tspan></text>';\n  h += '<text x=\"'+(thx-5)+'\" y=\"'+(thy+26)+'\" text-anchor=\"middle\" fill=\"'+(isOn?'rgba(255,255,255,0.4)':'rgba(255,255,255,0.2)')+'\" font-size=\"11\" letter-spacing=\"1\">ціль вологості</text>';\n\n  // === TITLE ===\n  h += '<text x=\"200\" y=\"18\" text-anchor=\"middle\" fill=\"rgba(255,255,255,0.35)\" font-size=\"10\" font-weight=\"600\" letter-spacing=\"3\">ВІТАЛЬНЯ</text>';\n\n  // === STATUS LINE (right below target, like ditiacha) ===\n  const sty = thy + 45;\n  const wColor = wOk ? 'rgba(255,255,255,0.5)' : '#ff5252';\n  const wText = wOk ? '\U0001F4A7OK' : '⚠️Пустий!';\n  const nfVal = parseInt(nF); const pfVal = parseInt(pF);\n  const nfColor = nfVal < 20 ? '#ff9800' : 'rgba(255,255,255,0.45)';\n  const pfColor = pfVal < 20 ? '#ff9800' : 'rgba(255,255,255,0.45)';\n  h += '<text x=\"'+(thx-5)+'\" y=\"'+sty+'\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"500\">';\n  h += '<tspan fill=\"'+wColor+'\">'+wText+'</tspan>';\n  h += '<tspan fill=\"rgba(255,255,255,0.12)\"> • </tspan>';\n  h += '<tspan fill=\"'+nfColor+'\">✦ Nano '+nF+'%</tspan>';\n  h += '<tspan fill=\"rgba(255,255,255,0.12)\"> • </tspan>';\n  h += '<tspan fill=\"'+pfColor+'\">◆ Pre '+pF+'%</tspan>';\n  h += '</text>';\n\n  h += '</svg>';\n\n  // Helper function for arc path (defined inline via IIFE closure)\n  return h;\n\n  function describeArc(cx, cy, r, startAngle, endAngle) {\n    const start = polarToCartesian(cx, cy, r, endAngle);\n    const end = polarToCartesian(cx, cy, r, startAngle);\n    const largeArc = endAngle - startAngle <= 180 ? \"0\" : \"1\";\n    return \"M \" + start.x.toFixed(1) + \" \" + start.y.toFixed(1) + \" A \" + r + \" \" + r + \" 0 \" + largeArc + \" 0 \" + end.x.toFixed(1) + \" \" + end.y.toFixed(1);\n  }\n  function polarToCartesian(cx, cy, r, angleDeg) {\n    const rad = (angleDeg - 90) * Math.PI / 180;\n    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };\n  }\n]]]"
+  hminus:
+    card:
+      type: custom:button-card
+      entity: humidifier.zvolozhuvach_vitalnia
+      icon: mdi:minus
+      show_name: false
+      show_state: false
+      size: 24px
+      tap_action:
+        action: call-service
+        service: humidifier.set_humidity
+        service_data:
+          entity_id: humidifier.zvolozhuvach_vitalnia
+          humidity: '[[[ return Math.max(40, (entity.attributes.humidity||50) - 5) ]]]'
+      styles:
+        card:
+        - background: rgba(255,255,255,0.06)
+        - border-radius: 50%
+        - width: clamp(36px,10vw,46px)
+        - height: clamp(36px,10vw,46px)
+        - padding: '0'
+        - border: 1px solid rgba(255,255,255,0.1)
+        - backdrop-filter: blur(10px)
+        icon:
+        - color: rgba(255,255,255,0.7)
+        - width: 24px
+  hplus:
+    card:
+      type: custom:button-card
+      entity: humidifier.zvolozhuvach_vitalnia
+      icon: mdi:plus
+      show_name: false
+      show_state: false
+      size: 24px
+      tap_action:
+        action: call-service
+        service: humidifier.set_humidity
+        service_data:
+          entity_id: humidifier.zvolozhuvach_vitalnia
+          humidity: '[[[ return Math.min(70, (entity.attributes.humidity||50) + 5) ]]]'
+      styles:
+        card:
+        - background: rgba(255,255,255,0.06)
+        - border-radius: 50%
+        - width: clamp(36px,10vw,46px)
+        - height: clamp(36px,10vw,46px)
+        - padding: '0'
+        - border: 1px solid rgba(255,255,255,0.1)
+        - backdrop-filter: blur(10px)
+        icon:
+        - color: rgba(255,255,255,0.7)
+        - width: 24px
+  modes:
+    card:
+      type: horizontal-stack
+      cards:
+      - type: custom:button-card
+        entity: humidifier.zvolozhuvach_vitalnia
+        name: Вкл
+        icon: mdi:power
+        show_name: true
+        show_icon: true
+        show_state: false
+        size: 18px
+        tap_action:
+          action: call-service
+          service: humidifier.toggle
+          service_data:
+            entity_id: humidifier.zvolozhuvach_vitalnia
+        styles:
+          card:
+          - background: '[[[ return entity.state===''on'' ? ''rgba(0,230,130,0.15)'' : ''rgba(255,255,255,0.06)'' ]]]'
+          - border: '[[[ return entity.state===''on'' ? ''1px solid rgba(0,230,130,0.5)'' : ''1px solid rgba(255,255,255,0.1)'' ]]]'
+          - border-radius: 12px
+          - padding: 8px 2px 7px
+          - box-shadow: '[[[ return entity.state===''on'' ? ''0 0 18px rgba(0,230,130,0.2)'' : ''none'' ]]]'
+          - transition: all 0.3s ease
+          icon:
+          - color: '[[[ return entity.state===''on'' ? ''#00e682'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - width: 18px
+          - transition: color 0.3s ease
+          name:
+          - color: '[[[ return entity.state===''on'' ? ''#00e682'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - font-size: 10px
+          - font-weight: '600'
+          - margin-top: 3px
+          - transition: color 0.3s ease
+      - type: custom:button-card
+        entity: fan.zvolozhuvach_vitalnia
+        name: Авто
+        icon: mdi:autorenew
+        show_name: true
+        show_icon: true
+        show_state: false
+        size: 18px
+        tap_action:
+          action: call-service
+          service: fan.set_preset_mode
+          service_data:
+            entity_id: fan.zvolozhuvach_vitalnia
+            preset_mode: auto
+        styles:
+          card:
+          - background: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''auto'' ? ''#00b4ff25'' : ''rgba(255,255,255,0.06)'' ]]]'
+          - border: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''auto'' ? ''1px solid #00b4ff77'' : ''1px solid rgba(255,255,255,0.1)'' ]]]'
+          - border-radius: 12px
+          - padding: 8px 2px 7px
+          - box-shadow: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''auto'' ? ''0 0 18px #00b4ff33'' : ''none'' ]]]'
+          - transition: all 0.3s ease
+          icon:
+          - color: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''auto'' ? ''#00b4ff'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - width: 18px
+          - transition: color 0.3s ease
+          name:
+          - color: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''auto'' ? ''#00b4ff'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - font-size: 10px
+          - font-weight: '600'
+          - margin-top: 3px
+          - transition: color 0.3s ease
+      - type: custom:button-card
+        entity: fan.zvolozhuvach_vitalnia
+        name: Сон
+        icon: mdi:weather-night
+        show_name: true
+        show_icon: true
+        show_state: false
+        size: 18px
+        tap_action:
+          action: call-service
+          service: fan.set_preset_mode
+          service_data:
+            entity_id: fan.zvolozhuvach_vitalnia
+            preset_mode: sleep
+        styles:
+          card:
+          - background: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''sleep'' ? ''#8b7cff25'' : ''rgba(255,255,255,0.06)'' ]]]'
+          - border: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''sleep'' ? ''1px solid #8b7cff77'' : ''1px solid rgba(255,255,255,0.1)'' ]]]'
+          - border-radius: 12px
+          - padding: 8px 2px 7px
+          - box-shadow: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''sleep'' ? ''0 0 18px #8b7cff33'' : ''none'' ]]]'
+          - transition: all 0.3s ease
+          icon:
+          - color: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''sleep'' ? ''#8b7cff'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - width: 18px
+          - transition: color 0.3s ease
+          name:
+          - color: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''sleep'' ? ''#8b7cff'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - font-size: 10px
+          - font-weight: '600'
+          - margin-top: 3px
+          - transition: color 0.3s ease
+      - type: custom:button-card
+        entity: fan.zvolozhuvach_vitalnia
+        name: Серед
+        icon: mdi:speedometer-medium
+        show_name: true
+        show_icon: true
+        show_state: false
+        size: 18px
+        tap_action:
+          action: call-service
+          service: fan.set_preset_mode
+          service_data:
+            entity_id: fan.zvolozhuvach_vitalnia
+            preset_mode: medium
+        styles:
+          card:
+          - background: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''medium'' ? ''#00d4aa25'' : ''rgba(255,255,255,0.06)'' ]]]'
+          - border: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''medium'' ? ''1px solid #00d4aa77'' : ''1px solid rgba(255,255,255,0.1)'' ]]]'
+          - border-radius: 12px
+          - padding: 8px 2px 7px
+          - box-shadow: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''medium'' ? ''0 0 18px #00d4aa33'' : ''none'' ]]]'
+          - transition: all 0.3s ease
+          icon:
+          - color: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''medium'' ? ''#00d4aa'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - width: 18px
+          - transition: color 0.3s ease
+          name:
+          - color: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''medium'' ? ''#00d4aa'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - font-size: 10px
+          - font-weight: '600'
+          - margin-top: 3px
+          - transition: color 0.3s ease
+      - type: custom:button-card
+        entity: fan.zvolozhuvach_vitalnia
+        name: Турбо
+        icon: mdi:rocket-launch
+        show_name: true
+        show_icon: true
+        show_state: false
+        size: 18px
+        tap_action:
+          action: call-service
+          service: fan.set_preset_mode
+          service_data:
+            entity_id: fan.zvolozhuvach_vitalnia
+            preset_mode: turbo
+        styles:
+          card:
+          - background: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''turbo'' ? ''#ff704325'' : ''rgba(255,255,255,0.06)'' ]]]'
+          - border: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''turbo'' ? ''1px solid #ff704377'' : ''1px solid rgba(255,255,255,0.1)'' ]]]'
+          - border-radius: 12px
+          - padding: 8px 2px 7px
+          - box-shadow: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''turbo'' ? ''0 0 18px #ff704333'' : ''none'' ]]]'
+          - transition: all 0.3s ease
+          icon:
+          - color: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''turbo'' ? ''#ff7043'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - width: 18px
+          - transition: color 0.3s ease
+          name:
+          - color: '[[[ return states[''fan.zvolozhuvach_vitalnia''].attributes.preset_mode===''turbo'' ? ''#ff7043'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - font-size: 10px
+          - font-weight: '600'
+          - margin-top: 3px
+          - transition: color 0.3s ease
+      - type: custom:button-card
+        entity: switch.zvolozhuvach_vitalnia_child_lock
+        name: Замок
+        icon: '[[[ return entity.state===''on'' ? ''mdi:lock'' : ''mdi:lock-open-variant'' ]]]'
+        show_name: true
+        show_icon: true
+        show_state: false
+        size: 18px
+        tap_action:
+          action: call-service
+          service: switch.toggle
+          service_data:
+            entity_id: switch.zvolozhuvach_vitalnia_child_lock
+        styles:
+          card:
+          - background: '[[[ return entity.state===''on'' ? ''rgba(255,180,0,0.15)'' : ''rgba(255,255,255,0.06)'' ]]]'
+          - border: '[[[ return entity.state===''on'' ? ''1px solid rgba(255,180,0,0.5)'' : ''1px solid rgba(255,255,255,0.1)'' ]]]'
+          - border-radius: 12px
+          - padding: 8px 2px 7px
+          - box-shadow: '[[[ return entity.state===''on'' ? ''0 0 18px rgba(255,180,0,0.2)'' : ''none'' ]]]'
+          - transition: all 0.3s ease
+          icon:
+          - color: '[[[ return entity.state===''on'' ? ''#ffb400'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - width: 18px
+          - transition: color 0.3s ease
+          name:
+          - color: '[[[ return entity.state===''on'' ? ''#ffb400'' : ''rgba(255,255,255,0.35)'' ]]]'
+          - font-size: 10px
+          - font-weight: '600'
+          - margin-top: 3px
+          - transition: color 0.3s ease

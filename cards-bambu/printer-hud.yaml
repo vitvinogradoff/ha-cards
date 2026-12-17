@@ -1,0 +1,69 @@
+# Принтер Bambu: друк, камера, AMS, температури
+#
+# Потрібні сутності — заміни на свої:
+#   binary_sensor.p1s_
+#   sensor.p1s_
+#   sensor.p1s_serial_print_status
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: sensor.p1s_serial_print_status
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: more-info
+triggers_update:
+- sensor.p1s_serial_print_progress
+- sensor.p1s_serial_nozzle_temperature
+- sensor.p1s_serial_bed_temperature
+- sensor.p1s_serial_nozzle_target_temperature
+- sensor.p1s_serial_bed_target_temperature
+- sensor.p1s_serial_current_layer
+- sensor.p1s_serial_remaining_time
+- sensor.p1s_serial_task_name
+- sensor.p1s_serial_end_time
+- sensor.p1s_serial_externalspool_external_spool
+- sensor.p1s_serial_print_weight
+- binary_sensor.p1s_serial_online
+- binary_sensor.p1s_serial_print_error
+- binary_sensor.p1s_serial_hms_errors
+- image.p1s_serial_cover_image
+- camera.p1s_serial_camera
+extra_styles: '@keyframes p5-rot{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+
+  @keyframes p5-sweep{0%{top:-22%}100%{top:100%}}
+
+  @keyframes p5-blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  '
+styles:
+  card:
+  - border-radius: 20px
+  - padding: '0'
+  - overflow: hidden
+  - height: 230px
+  - background: '#05070c'
+  - border: 1px solid rgba(255,255,255,.06)
+  custom_fields:
+    cam:
+    - position: absolute
+    - inset: '0'
+    - z-index: '0'
+    hud:
+    - position: absolute
+    - inset: '0'
+    - z-index: '1'
+custom_fields:
+  cam: '[[[
+
+    const c=states[''camera.p1s_serial_camera'']; const t=c&&c.attributes&&c.attributes.access_token;
+
+    return t?''<img src="/api/camera_proxy_stream/camera.p1s_serial_camera?token=''+t+''" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">'':''<div style="position:absolute;inset:0;background:#0a0c10"></div>'';
+
+    ]]]'
+  hud: "[[[\nconst p='serial', NAME='Bambu_big_M1';\nconst S=(k)=>states['sensor.p1s_'+p+'_'+k];\nconst v=(k)=>{const s=S(k);return s?s.state:'unknown'};\nconst n=(k)=>{const x=parseFloat(v(k));return isNaN(x)?0:x};\nconst B=(k)=>{const s=states['binary_sensor.p1s_'+p+'_'+k];return !!s&&s.state==='on'};\nconst online=B('online'), err=online&&(B('print_error')||B('hms_errors'));\nconst st=v('print_status');\nconst printing=online&&st==='running'&&!err, paused=online&&st==='pause'&&!err, done=online&&st==='finish'&&!err;\nconst active=printing||paused;\nconst prog=Math.max(0,Math.min(100,Math.round(n('print_progress'))));\nconst UA={running:'ДРУКУЄ',pause:'ПАУЗА',finish:'ГОТОВО',failed:'ЗБІЙ',idle:'ОЧІКУЄ',prepare:'ПІДГОТОВКА',slicing:'ПІДГОТОВКА'};\nconst label=!online?'ОФЛАЙН':err?'ПОМИЛКА':(UA[st]||'ОЧІКУЄ');\nconst C=!online?'150,150,160':err?'255,60,60':printing?'70,200,255':paused?'255,180,40':done?'60,240,150':'200,210,225';\nconst nz=n('nozzle_temperature'), bed=n('bed_temperature'), nzT=n('nozzle_target_temperature'), bedT=n('bed_target_temperature');\nconst heat=(t,max)=>{const k=Math.max(0,Math.min(1,(t-25)/(max-25)));return [Math.round(90+165*k),Math.round(170-60*k),Math.round(255-215*k)].join(',')};\nconst nzC=heat(nz,280), bedC=heat(bed,100);\nconst rem=n('remaining_time'), hh=Math.floor(rem), mm=Math.round((rem-hh)*60);\nconst fmt=(d)=>d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});\nlet endD=null; const e=S('end_time'); if(e&&!['unknown','unavailable'].includes(e.state)) endD=new Date(e.state);\nconst sp=S('externalspool_external_spool'); const spA=(sp&&sp.attributes)||{};\nlet FC=String(spA.color||'').replace('#','').slice(0,6); if(!/^[0-9a-fA-F]{6}$/.test(FC)) FC='9aa4b5';\nconst img=states['image.p1s_'+p+'_cover_image']; const url=img&&img.attributes&&img.attributes.entity_picture&&!['unknown','unavailable'].includes(img.state)?img.attributes.entity_picture:'';\nconst hms=((states['binary_sensor.p1s_'+p+'_hms_errors']||{}).attributes||{})['1-Code']||''; const hc=hms.replace('HMS_','');\nconst HMSUA={'0300_0A00':'Стіл зачепився за щось — перевірте пластину','0700':'Проблема з подачею пластику','0C00':'Камера помітила дефект друку','0300_1A00':'Перегрів / вентилятор'};\nlet hmsTxt='Помилка HMS — подробиці в Bambu Handy'; for(const k in HMSUA){if(hc.startsWith(k)){hmsTxt=HMSUA[k];break;}}\nconst MONO=\"font-family:Menlo,'SF Mono','Courier New',monospace;\";\nconst SH='text-shadow:0 1px 2px rgba(0,0,0,0.9),0 0 8px rgba(0,0,0,0.6);';\n/* кутові скоби */\nconst br=(pos)=>{const m={tl:'top:6px;left:6px;border-top:2px solid;border-left:2px solid',tr:'top:6px;right:6px;border-top:2px solid;border-right:2px solid',bl:'bottom:6px;left:6px;border-bottom:2px solid;border-left:2px solid',br:'bottom:6px;right:6px;border-bottom:2px solid;border-right:2px solid'}[pos];return '<div style=\"position:absolute;width:16px;height:16px;'+m+';border-color:rgba('+C+',0.9);filter:drop-shadow(0 0 4px rgba('+C+',0.8))\"></div>';};\n/* кільце прогресу з рисками */\nconst R=30, L=2*Math.PI*R;\nlet ticks=''; for(let i=0;i<40;i++){const a=i*9*Math.PI/180, r1=36, r2=i%5?38:40.5; ticks+='<line x1=\"'+(44+r1*Math.sin(a)).toFixed(1)+'\" y1=\"'+(44-r1*Math.cos(a)).toFixed(1)+'\" x2=\"'+(44+r2*Math.sin(a)).toFixed(1)+'\" y2=\"'+(44-r2*Math.cos(a)).toFixed(1)+'\" stroke=\"rgba('+C+','+(i*2.5<prog?0.95:0.3)+')\" stroke-width=\"'+(i%5?1:1.6)+'\"/>';}\nconst ring='<svg viewBox=\"0 0 88 88\" style=\"width:100%;height:100%;overflow:visible\">'\n +'<circle cx=\"44\" cy=\"44\" r=\"'+R+'\" fill=\"rgba(0,0,0,0.45)\" stroke=\"rgba(255,255,255,0.12)\" stroke-width=\"4\"/>'\n +'<circle cx=\"44\" cy=\"44\" r=\"'+R+'\" fill=\"none\" stroke=\"rgb('+C+')\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-dasharray=\"'+L.toFixed(1)+'\" stroke-dashoffset=\"'+(L*(1-((active||done)?prog:0)/100)).toFixed(1)+'\" transform=\"rotate(-90 44 44)\" style=\"filter:drop-shadow(0 0 4px rgb('+C+'))\"/>'\n +'<g style=\"transform-origin:44px 44px;'+(printing?'animation:p5-rot 12s linear infinite':'')+'\">'+ticks+'</g>'\n +'<circle cx=\"44\" cy=\"44\" r=\"44\" fill=\"none\" stroke=\"rgba('+C+',0.35)\" stroke-width=\"0.8\" stroke-dasharray=\"2 6\" style=\"transform-origin:44px 44px;'+(printing?'animation:p5-rot 20s linear infinite reverse':'')+'\"/>'\n +'<text x=\"44\" y=\"'+(active?47:50)+'\" text-anchor=\"middle\" font-family=\"Menlo,monospace\" font-size=\"'+((active||done)?18:13)+'\" font-weight=\"800\" fill=\"#fff\">'+((active||done)?prog+'%':'--')+'</text>'\n +(active?'<text x=\"44\" y=\"59\" text-anchor=\"middle\" font-family=\"Menlo,monospace\" font-size=\"7\" fill=\"rgba(255,255,255,0.7)\">'+v('current_layer')+'/'+v('total_layer_count')+'</text>':'')+'</svg>';\n/* вертикальні шкали температур */\nconst vbar=(lbl,t,tgt,max,col)=>{const f=Math.max(0,Math.min(1,t/max)), ft=Math.max(0,Math.min(1,tgt/max));\n return '<div style=\"display:flex;align-items:flex-end;gap:5px\">'\n +'<div style=\"position:relative;width:5px;height:clamp(34px,13cqw,56px);border-radius:3px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.18)\">'\n +'<div style=\"position:absolute;left:0;right:0;bottom:0;height:'+(f*100).toFixed(0)+'%;border-radius:3px;background:linear-gradient(0deg,rgba('+col+',0.5),rgb('+col+'));box-shadow:0 0 6px rgb('+col+')\"></div>'\n +(tgt>0?'<div style=\"position:absolute;left:-3px;right:-3px;bottom:'+(ft*100).toFixed(0)+'%;height:1.5px;background:#fff\"></div>':'')+'</div>'\n +'<div style=\"'+MONO+SH+'line-height:1.1\"><div style=\"font-size:clamp(12px,4cqw,17px);font-weight:800;color:rgb('+col+')\">'+Math.round(t)+'°</div><div style=\"font-size:7.5px;letter-spacing:1.5px;color:rgba(255,255,255,0.75)\">'+lbl+(tgt>0?' →'+Math.round(tgt):'')+'</div></div></div>';};\n/* міні-голограма моделі */\nconst top=22+56*(1-((active||done)?prog:0)/100);\nconst holo=url?'<div style=\"position:relative;width:clamp(44px,15cqw,70px);aspect-ratio:1;border:1px solid rgba('+C+',0.45);border-radius:8px;background:rgba(0,0,0,0.45);overflow:hidden\">'\n +'<img src=\"'+url+'\" style=\"position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.5);filter:brightness(0) invert(1) drop-shadow(0 0 1px rgb('+C+'));opacity:.3\">'\n +'<div style=\"position:absolute;inset:0;clip-path:inset('+top+'% 0 0 0)\"><img src=\"'+url+'\" style=\"position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.5);filter:saturate(1.3) brightness(1.3)\"></div>'\n +(active?'<div style=\"position:absolute;left:0;right:0;top:'+top+'%;height:1px;background:rgb('+nzC+');box-shadow:0 0 6px rgb('+nzC+')\"></div>':'')+'</div>':'';\nlet h='<div style=\"position:absolute;inset:0;color:#fff;font-family:-apple-system,system-ui,sans-serif;container-type:inline-size;overflow:hidden\">';\n/* затемнення для читабельності + скан-лінії */\nh+='<div style=\"position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.7) 0%,rgba(0,0,0,0.1) 30%,rgba(0,0,0,0.05) 55%,rgba(0,0,0,0.75) 100%)\"></div>';\nh+='<div style=\"position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,0.03) 0 1px,transparent 1px 3px);pointer-events:none\"></div>';\nif(printing) h+='<div style=\"position:absolute;left:0;right:0;height:22%;background:linear-gradient(180deg,transparent,rgba('+C+',0.08),transparent);animation:p5-sweep 5s linear infinite\"></div>';\nif(err) h+='<div style=\"position:absolute;inset:0;box-shadow:inset 0 0 0 3px rgba(255,50,50,0.9),inset 0 0 40px rgba(255,0,0,0.5);animation:p5-blink 1s ease-in-out infinite\"></div>';\nif(!online) h+='<div style=\"position:absolute;inset:0;background:rgba(10,10,14,0.75)\"></div><div style=\"position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);'+MONO+'font-size:12px;letter-spacing:4px;color:rgba(255,255,255,0.7);animation:p5-blink 2s ease-in-out infinite\">НЕМАЄ СИГНАЛУ</div>';\nh+=br('tl')+br('tr')+br('bl')+br('br');\n/* верх */\nh+='<div style=\"position:absolute;left:5%;right:5%;top:6%;display:flex;justify-content:space-between;align-items:flex-start;gap:8px\">'\n +'<div style=\"min-width:0;'+SH+'\"><div style=\"'+MONO+'font-size:clamp(9px,2.8cqw,12px);font-weight:800;letter-spacing:2px\">'+NAME.toUpperCase()+'</div>'\n +'<div style=\"font-size:clamp(9px,2.6cqw,11px);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55cqw\">'+(err?'⚠ '+hmsTxt:v('task_name')!=='unknown'?(active||done?'▸ ':'останнє: ')+v('task_name'):'')+'</div></div>'\n +'<div style=\"display:flex;align-items:center;gap:5px;padding:2px 8px;border-radius:12px;background:rgba(0,0,0,0.55);border:1px solid rgba('+C+',0.6);'+MONO+'font-size:clamp(8px,2.5cqw,10px);font-weight:800;letter-spacing:1.5px;color:rgb('+C+');white-space:nowrap\"><span style=\"width:6px;height:6px;border-radius:50%;background:rgb('+C+');box-shadow:0 0 6px rgb('+C+');'+(printing||err?'animation:p5-blink 1.2s ease-in-out infinite':'')+'\"></span>'+(online?'LIVE · ':'')+label+'</div></div>';\n/* низ */\nh+='<div style=\"position:absolute;left:5%;right:5%;bottom:7%;display:flex;align-items:flex-end;gap:clamp(6px,3cqw,14px)\">'\n +'<div style=\"width:clamp(58px,21cqw,96px);aspect-ratio:1;flex:none\">'+ring+'</div>'\n +'<div style=\"flex:1;min-width:0;'+SH+'\">'\n +(active&&endD?'<div style=\"'+MONO+'font-size:clamp(11px,3.6cqw,15px);font-weight:800\">⏳ '+hh+'г '+String(mm).padStart(2,'0')+'х</div><div style=\"'+MONO+'font-size:clamp(8px,2.5cqw,10px);opacity:.8\">фініш о '+fmt(endD)+'</div>'\n   +'<div style=\"position:relative;height:3px;margin-top:4px;border-radius:2px;background:rgba(255,255,255,0.2)\"><div style=\"position:absolute;inset:0;width:'+prog+'%;border-radius:2px;background:rgb('+C+');box-shadow:0 0 6px rgb('+C+')\"></div></div>'\n   :'<div style=\"'+MONO+'font-size:clamp(10px,3cqw,13px);font-weight:700\">'+(err?'⚠ ДРУК ЗУПИНЕНО'+(hc?'<div style=\"font-size:.75em;opacity:.7;font-weight:400\">'+hc+'</div>':''):done?'✓ ГОТОВО — знімайте':online?'ГОТОВИЙ ДО ДРУКУ':'')+'</div>')\n +'<div style=\"display:flex;align-items:center;gap:5px;margin-top:4px;font-size:clamp(8px,2.5cqw,10px);opacity:.9\"><span style=\"width:8px;height:8px;border-radius:50%;background:#'+FC+';box-shadow:0 0 0 1px rgba(255,255,255,0.5)\"></span>'+(spA.type||v('externalspool_external_spool'))+(n('print_weight')>0&&(active||done)?' · '+Math.round(n('print_weight'))+' г':'')+'</div></div>'\n +'<div style=\"flex:none\">'+vbar('СОПЛО',nz,nzT,300,nzC)+'</div>'\n +'<div style=\"flex:none\">'+vbar('СТІЛ',bed,bedT,110,bedC)+'</div>'\n +'</div>';\nh+='</div>';\nreturn h;\n\n]]]"
+grid_options:
+  columns: 12
+  rows: auto

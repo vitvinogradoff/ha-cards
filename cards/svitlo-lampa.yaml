@@ -1,0 +1,57 @@
+# Світло: лампа розжарювання, що дихає
+#
+# Потрібні сутності — заміни на свої:
+#   light.svitlo_altanka_t
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: light.svitlo_altanka_t
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: toggle
+custom_fields:
+  body: "[[[\n  const on = entity.state === 'on';\n  const warm = '255,200,60';\n  const cold = '125,170,135';\n\n  // Spinning rays\n  const rays = on\n    ? '<g style=\"animation:ray-spin 10s linear infinite;transform-origin:30px 27px\">'\n      + Array.from({length:8},(_,i)=>{\n          const a=i*45, r1=26, r2=34+(i%2)*4;\n          const x1=(30+r1*Math.cos(a*Math.PI/180)).toFixed(1), y1=(27+r1*Math.sin(a*Math.PI/180)).toFixed(1);\n          const x2=(30+r2*Math.cos(a*Math.PI/180)).toFixed(1), y2=(27+r2*Math.sin(a*Math.PI/180)).toFixed(1);\n          return '<line x1=\"'+x1+'\" y1=\"'+y1+'\" x2=\"'+x2+'\" y2=\"'+y2+'\" stroke=\"rgba('+warm+',0.4)\" stroke-width=\"1.8\" stroke-linecap=\"round\" style=\"animation:ray-blink '+(1.3+i*0.11)+'s ease-in-out infinite '+(i*0.1)+'s\"/>';\n        }).join('') + '</g>' : '';\n\n  // Halo rings\n  const halos = on\n    ? '<circle cx=\"30\" cy=\"27\" r=\"34\" fill=\"rgba('+warm+',0.06)\" style=\"animation:halo-pulse 2.2s ease-in-out infinite\"/>'\n      +'<circle cx=\"30\" cy=\"27\" r=\"24\" fill=\"rgba('+warm+',0.12)\" style=\"animation:halo-pulse 1.7s ease-in-out infinite 0.4s\"/>'\n      +'<circle cx=\"30\" cy=\"27\" r=\"15\" fill=\"rgba(255,240,160,0.12)\" style=\"animation:halo-pulse 1.3s ease-in-out infinite 0.2s\"/>'\n    : '';\n\n  // A19 pear-shape (no defs, no IDs)\n  const gp = 'M30,4 C50,4 57,19 57,31 C57,45 50,56 38,60 L37,66 L23,66 C11,56 3,45 3,31 C3,19 10,4 30,4 Z';\n  const gFill = on ? 'rgba(255,235,130,0.11)' : 'rgba('+cold+',0.18)';\n  const gStroke = on ? 'rgba(255,225,100,0.6)' : 'rgba('+cold+',0.82)';\n  const gAnim = on\n    ? 'filter:drop-shadow(0 0 16px rgba('+warm+',0.8));animation:bulb-breathe 2s ease-in-out infinite'\n    : 'animation:off-breathe 4s ease-in-out infinite';\n\n  // Glass highlight (left arc)\n  const shine = '<path d=\"M19,12 C15,17 13,23 13,30\" stroke=\"rgba(255,255,255,'+(on?'0.13':'0.05')+')\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>';\n\n  // Inner light core\n  const core = on\n    ? '<circle cx=\"30\" cy=\"27\" r=\"10\" fill=\"rgba(255,245,180,0.08)\" style=\"animation:core-flicker 2.5s ease-in-out infinite\"/>'\n    : '';\n\n  // Support wires from base up to filament\n  const wCol = on ? 'rgba(210,185,60,0.5)' : 'rgba('+cold+',0.75)';\n  const wires = '<line x1=\"23\" y1=\"64\" x2=\"23\" y2=\"49\" stroke=\"'+wCol+'\" stroke-width=\"0.8\"/>'\n              + '<line x1=\"37\" y1=\"64\" x2=\"37\" y2=\"49\" stroke=\"'+wCol+'\" stroke-width=\"0.8\"/>';\n\n  // Coiled filament (zig-zag between support wires)\n  const fCol = on ? 'rgba(255,215,50,0.95)' : 'rgba('+cold+',0.82)';\n  const fil = '<polyline points=\"23,49 25.5,41 28,49 30.5,41 33,49 35.5,41 37,49\"'\n    + ' fill=\"none\" stroke=\"'+fCol+'\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"'\n    + (on?' style=\"animation:core-flicker 1.8s ease-in-out infinite\"':'') + '/>';\n\n  // Glow around filament\n  const fGlow = on\n    ? '<ellipse cx=\"30\" cy=\"45\" rx=\"8\" ry=\"5\" fill=\"rgba(255,220,80,0.28)\" style=\"animation:core-flicker 1.8s ease-in-out infinite 0.2s\"/>'\n    : '';\n\n  // Screw base (4 rings)\n  const bCol = on ? warm : cold;\n  const base =\n    '<rect x=\"18\" y=\"66\" width=\"24\" height=\"4.5\" rx=\"2\" fill=\"rgba('+bCol+','+(on?'0.4':'0.38')+')\" />'\n   +'<line x1=\"18\" y1=\"68.5\" x2=\"42\" y2=\"68.5\" stroke=\"rgba(0,0,0,0.18)\" stroke-width=\"0.7\"/>'\n   +'<rect x=\"19\" y=\"70.5\" width=\"22\" height=\"3.5\" rx=\"1.5\" fill=\"rgba('+bCol+','+(on?'0.28':'0.39')+')\" />'\n   +'<line x1=\"19\" y1=\"72.2\" x2=\"41\" y2=\"72.2\" stroke=\"rgba(0,0,0,0.14)\" stroke-width=\"0.6\"/>'\n   +'<rect x=\"20\" y=\"74\" width=\"20\" height=\"3\" rx=\"1.5\" fill=\"rgba('+bCol+','+(on?'0.18':'0.24')+')\" />'\n   +'<line x1=\"20\" y1=\"75.5\" x2=\"40\" y2=\"75.5\" stroke=\"rgba(0,0,0,0.1)\" stroke-width=\"0.5\"/>'\n   +'<rect x=\"21\" y=\"77\" width=\"18\" height=\"3\" rx=\"1.5\" fill=\"rgba('+bCol+','+(on?'0.12':'0.17')+')\" />';\n\n  // Dust when off — exactly like АЛЬТАНКА (7 big particles, r=2, opacity 0.75)\n  const dust = !on\n    ? Array.from({length:7},(_,i)=>\n        '<circle cx=\"'+(12+i*24)+'\" cy=\"'+(18+Math.sin(i*2.1)*28+(i%2)*18)+'\" r=\"2\"'\n        +' fill=\"rgba('+cold+',0.75)\" style=\"animation:dust-float '+(3.4+i*0.38)+'s ease-in-out infinite '+(0.6+i*0.41)+'s\"/>'\n      ).join('')\n    : '';\n\n  return '<div style=\"width:100%;height:130px;font-family:monospace;overflow:hidden;position:relative;container-type:inline-size\">'\n    +(on?'<div style=\"position:absolute;inset:0;background:radial-gradient(ellipse at 36% 24%,rgba('+warm+',0.38) 0%,rgba('+warm+',0.12) 40%,transparent 68%);animation:room-glow 1.8s ease-in-out infinite\"></div>':'')\n    +(on?'<div style=\"position:absolute;inset:0;background:radial-gradient(ellipse at 36% 24%,rgba(255,255,200,0.15) 0%,transparent 45%);animation:warm-flash 2.4s ease-in-out infinite 0.6s\"></div>':'')\n    +(!on?'<div style=\"position:absolute;inset:0;background:radial-gradient(ellipse at 28% 35%,rgba('+cold+',0.18) 0%,rgba('+cold+',0.05) 55%,transparent 75%)\"></div>':'')\n    +(!on?'<svg width=\"100%\" height=\"100%\" style=\"position:absolute;inset:0\" viewBox=\"0 0 200 130\">'+dust+'</svg>':'')\n    +(on?'<div style=\"position:absolute;inset:0;border-radius:clamp(12.4px,13.33cqw,27px);box-shadow:inset 0 0 0 1px rgba('+warm+',0.35),0 0 30px rgba('+warm+',0.15);pointer-events:none\"></div>':'')\n    +'<div style=\"position:absolute;inset:0;display:flex;align-items:center;padding:0 clamp(2.5px,2.67cqw,5.4px) 0 clamp(3.7px,4cqw,8.1px);gap:clamp(5px,2.67cqw,5.4px)\">'\n      +'<div style=\"flex-shrink:0\">'\n        +'<svg style=\"width:clamp(37.2px,40cqw,81px);height:clamp(49.6px,53.33cqw,108px);display:block;overflow:visible\" viewBox=\"0 0 60 82\">'\n          +halos+rays\n          +'<path d=\"'+gp+'\" fill=\"'+gFill+'\" stroke=\"'+gStroke+'\" stroke-width=\"1.2\" style=\"'+gAnim+'\"/>'\n          +shine+core+fGlow+wires+fil+base\n        +'</svg>'\n      +'</div>'\n      +'<div style=\"flex:1;min-width:0\">'\n        +'<div style=\"font-size:clamp(6.2px,6.67cqw,13.5px);letter-spacing:clamp(1px,2cqw,4.1px);color:rgba('+(on?warm+',0.65':cold+',0.9')+')\">АЛЬТАНКА</div>'\n        +(on\n          ?'<div style=\"font-size:clamp(14.9px,16cqw,32.4px);font-weight:700;color:#fff;margin-top:clamp(5px,4cqw,8.1px);animation:lux-glow 2s ease-in-out infinite\">ON</div>'\n           +'<div style=\"font-size:clamp(5px,5.33cqw,10.8px);letter-spacing:clamp(0.5px,1cqw,2px);color:rgba('+warm+',0.5);margin-top:clamp(5px,4cqw,8.1px);animation:off-breathe 2s ease-in-out infinite\">● АКТИВНО</div>'\n          :'<div style=\"font-size:clamp(12.4px,13.33cqw,27px);font-weight:700;color:rgba('+cold+',0.55);margin-top:clamp(5px,4cqw,8.1px);animation:off-breathe 4s ease-in-out infinite\">OFF</div>'\n           +'<div style=\"font-size:clamp(5px,5.33cqw,10.8px);letter-spacing:clamp(0.5px,1cqw,2px);color:rgba('+cold+',0.45);margin-top:clamp(5px,5.33cqw,10.8px);animation:off-breathe 4s ease-in-out infinite 1.2s\">● ОЧІКУВАННЯ</div>')\n      +'</div>'\n    +'</div>'\n  +'</div>';\n]]]"
+styles:
+  card:
+  - border-radius: 20px
+  - padding: '0'
+  - overflow: hidden
+  - height: 130px
+  - background: linear-gradient(135deg,#111a13,#172019)
+  - border: 1px solid rgba(125,170,135,0.25) !important
+  custom_fields:
+    body:
+    - position: absolute
+    - inset: '0'
+    - overflow: hidden
+extra_styles: '
+
+  @keyframes bulb-breathe{0%{filter:drop-shadow(0 0 6px rgba(255,200,60,0.5))}40%{filter:drop-shadow(0 0 32px rgba(255,220,80,1)) brightness(1.15)}70%{filter:drop-shadow(0 0 18px rgba(255,180,40,0.8))}100%{filter:drop-shadow(0 0 6px rgba(255,200,60,0.5))}}
+
+  @keyframes halo-pulse{0%,100%{opacity:0.25;transform:scale(0.9)}50%{opacity:0.85;transform:scale(1.12)}}
+
+  @keyframes ray-spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+  @keyframes ray-blink{0%,100%{opacity:0.15}45%{opacity:1}55%{opacity:0.9}100%{opacity:0.15}}
+
+  @keyframes core-flicker{0%{opacity:0.4}20%{opacity:1}35%{opacity:0.6}50%{opacity:1}65%{opacity:0.5}80%{opacity:0.95}100%{opacity:0.4}}
+
+  @keyframes room-glow{0%,100%{opacity:0.4}50%{opacity:1}}
+
+  @keyframes warm-flash{0%,100%{opacity:0.22}30%{opacity:0.7}60%{opacity:0.35}}
+
+  @keyframes off-breathe{0%,100%{opacity:0.67}50%{opacity:1}}
+
+  @keyframes dust-float{0%{transform:translate(0,0);opacity:0.1}25%{opacity:0.5}50%{transform:translate(5px,-14px);opacity:0.6}75%{opacity:0.4}100%{transform:translate(0,0);opacity:0.1}}
+
+  @keyframes lux-glow{0%,100%{opacity:0.75}50%{opacity:1}}
+
+  @keyframes cone-breathe{0%,100%{opacity:0.35}50%{opacity:0.8}}
+
+  '
+grid_options:
+  columns: 4
+  rows: auto

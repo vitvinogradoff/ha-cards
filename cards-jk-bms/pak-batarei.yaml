@@ -1,0 +1,39 @@
+# Пак LiFePO4: заряд, комірки, розбіжність, цикли
+#
+# Потрібні сутності — заміни на свої:
+#   binary_sensor.bat_2_problem
+#   sensor.bat_2_battery
+#   sensor.bat_2_current
+#   sensor.bat_2_delta_cell_voltage
+#   sensor.bat_2_power
+#   sensor.bat_2_temperature
+#   sensor.bat_2_voltage
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: sensor.bat_2_battery
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: more-info
+grid_options:
+  columns: 6
+  rows: auto
+extra_styles: "\n      @keyframes bpack-wave{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}\n      @keyframes bpack-glow-g{0%,100%{box-shadow:0 4px 20px rgba(30,200,80,0.15)}50%{box-shadow:0 4px 35px rgba(30,200,80,0.4)}}\n      @keyframes bpack-glow-o{0%,100%{box-shadow:0 4px 20px rgba(220,130,0,0.2)}50%{box-shadow:0 4px 35px rgba(220,130,0,0.45)}}\n      @keyframes bpack-glow-r{0%,100%{box-shadow:0 4px 20px rgba(220,40,40,0.25)}50%{box-shadow:0 4px 40px rgba(220,40,40,0.6)}}\n      @keyframes prob-blink{0%,100%{opacity:1}50%{opacity:0.2}}\n    "
+styles:
+  card:
+  - border-radius: 20px
+  - padding: '0'
+  - overflow: hidden
+  - height: 190px
+  - background: '[[[ const l=parseFloat(entity.state); return l<=20?''linear-gradient(160deg,#1a0505,#280808)'':l<=60?''linear-gradient(160deg,#1a0e00,#261600)'':''linear-gradient(160deg,#041508,#072010)''; ]]]'
+  - animation: '[[[ const l=parseFloat(entity.state); return l<=20?''bpack-glow-r 1.8s ease-in-out infinite'':l<=60?''bpack-glow-o 2.5s ease-in-out infinite'':''bpack-glow-g 3s ease-in-out infinite''; ]]]'
+  custom_fields:
+    body:
+    - position: absolute
+    - inset: '0'
+    - overflow: hidden
+custom_fields:
+  body: "[[[\n  const lvl  = parseFloat(entity.state);\n  const volt = parseFloat(states['sensor.bat_2_voltage']?.state ?? 0);\n  const curr = parseFloat(states['sensor.bat_2_current']?.state ?? 0);\n  const pwr  = parseFloat(states['sensor.bat_2_power']?.state ?? 0);\n  const temp = parseFloat(states['sensor.bat_2_temperature']?.state ?? 0);\n  const delt = parseFloat(states['sensor.bat_2_delta_cell_voltage']?.state ?? 0);\n  const prob = states['binary_sensor.bat_2_problem']?.state === 'on';\n  const rgb  = lvl<=20?'220,40,40':lvl<=60?'220,130,0':'30,200,80';\n  const charging = pwr > 0;\n  const pct  = Math.min(Math.max(lvl,0), 100);\n  const stat = (lbl, val, unit, c) =>\n    '<div style=\"display:flex;justify-content:space-between;align-items:center;padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.04)\">'\n      +'<span style=\"font-size:8px;color:rgba(255,255,255,0.35);letter-spacing:1px\">'+lbl+'</span>'\n      +'<span style=\"font-size:11px;font-weight:700;color:'+c+'\">'+val+'<span style=\"font-size:8px;color:rgba(255,255,255,0.3)\"> '+unit+'</span></span>'\n    +'</div>';\n  return '<div style=\"position:relative;width:100%;height:190px;font-family:monospace;overflow:hidden\">'\n    +'<div style=\"position:absolute;bottom:0;left:0;right:0;height:'+pct+'%;background:rgba('+rgb+',0.14);transition:height 1s ease\"></div>'\n    +(pct>3&&pct<97 ? '<div style=\"position:absolute;bottom:'+pct+'%;left:0;width:200%;height:18px;transform:translateY(50%)\">'\n      +'<svg width=\"100%\" height=\"18\" viewBox=\"0 0 400 18\" preserveAspectRatio=\"none\" style=\"animation:bpack-wave 3s linear infinite\">'\n        +'<path d=\"M0,9 C20,3 40,15 60,9 C80,3 100,15 120,9 C140,3 160,15 180,9 C200,3 200,9 200,9 L200,18 L0,18 Z\" fill=\"rgba('+rgb+',0.4)\"/>'\n        +'<path d=\"M200,9 C220,3 240,15 260,9 C280,3 300,15 320,9 C340,3 360,15 380,9 C400,3 400,9 400,9 L400,18 L200,18 Z\" fill=\"rgba('+rgb+',0.4)\"/>'\n      +'</svg></div>' : '')\n    +'<div style=\"position:absolute;inset:0;padding:12px 14px;display:flex;flex-direction:column\">'\n      +'<div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:8px\">'\n        +'<div style=\"font-size:9px;letter-spacing:3px;color:rgba('+rgb+',0.6)\">BAT 2</div>'\n        +(prob ? '<div style=\"font-size:9px;background:rgba(255,40,40,0.2);border:1px solid rgba(255,40,40,0.5);color:#ff4444;padding:2px 6px;border-radius:4px;animation:prob-blink 1s step-end infinite\">⚠ ERROR</div>'\n               : '<div style=\"font-size:9px;color:rgba('+rgb+',0.5)\">● OK</div>')\n      +'</div>'\n      +'<div style=\"font-size:34px;font-weight:700;color:#fff;line-height:1;margin-bottom:2px\">'\n        +Math.round(lvl)+'<span style=\"font-size:16px;color:rgba(255,255,255,0.4)\">%</span>'\n        +'<span style=\"font-size:11px;color:rgba('+rgb+',0.8);margin-left:8px\">'+(charging?'⬆ заряд':'⬇ розряд')+'</span>'\n      +'</div>'\n      +'<div style=\"flex:1;display:flex;flex-direction:column;justify-content:flex-end\">'\n        +stat('НАПРУГА', volt.toFixed(1), 'V', 'rgba(100,180,255,0.9)')\n        +stat('СТРУМ',   curr.toFixed(1), 'A', 'rgba(255,180,50,0.9)')\n        +stat('ПОТУЖН',  Math.abs(pwr).toFixed(0), 'W', 'rgba('+rgb+',0.9)')\n        +stat('ТЕМП',    temp.toFixed(1), '°C', temp>40?'rgba(255,80,80,0.9)':'rgba(255,255,255,0.7)')\n        +stat('ДЕЛЬТА',  delt.toFixed(3).replace('.', ','), 'V', delt>0.050?'rgba(255,150,0,0.9)':'rgba(80,220,80,0.9)')\n      +'</div>'\n    +'</div>'\n  +'</div>';\n]]]"

@@ -1,0 +1,36 @@
+# Напруга однієї фази
+#
+# Потрібні сутності — заміни на свої:
+#   sensor.inverter_20_grid_l1_voltage
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: sensor.inverter_20_grid_l1_voltage
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: more-info
+grid_options:
+  columns: 4
+  rows: auto
+visibility:
+- condition: numeric_state
+  entity: sensor.inverter_20_grid_l1_voltage
+  above: 10
+extra_styles: '@keyframes sine{0%{stroke-dashoffset:200}100%{stroke-dashoffset:0}}'
+styles:
+  card:
+  - border-radius: 20px
+  - padding: '0'
+  - overflow: hidden
+  - height: 110px
+  - background: linear-gradient(135deg,#080d18 0%,#0c1525 100%)
+  - border: 1px solid rgba(60,120,255,0.15) !important
+  custom_fields:
+    body:
+    - position: absolute
+    - inset: '0'
+custom_fields:
+  body: "[[[\n              const v = parseFloat(entity.state);\n              const ok = v >= 210 && v <= 240;\n              const c = ok ? '255,100,100' : '255,60,60';\n              const pct = Math.min(Math.max((v - 180) / 80 * 100, 0), 100);\n              const amp = pct / 100 * 16;\n              let path = 'M0,20';\n              for(let x=0; x<=120; x+=3){\n                const y = 20 - amp * Math.sin(x / 120 * Math.PI * 4);\n                path += ' L'+x+','+y;\n              }\n              return '<div style=\"width:100%;height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:monospace;gap:4px\">'\n                + '<div style=\"font-size:9px;letter-spacing:2px;color:rgba('+c+',0.6)\">L1</div>'\n                + '<svg width=\"90%\" height=\"40\" viewBox=\"0 0 120 40\" style=\"overflow:visible\">'\n                  + '<path d=\"'+path+'\" stroke=\"rgba('+c+',0.2)\" stroke-width=\"1.5\" fill=\"none\"/>'\n                  + '<path d=\"'+path+'\" stroke=\"rgba('+c+',0.9)\" stroke-width=\"2\" fill=\"none\" stroke-dasharray=\"30,90\" style=\"animation:sine '+(ok?'1.8':'0.8')+'s linear infinite\"/>'\n                + '</svg>'\n                + '<div style=\"font-size:22px;font-weight:700;color:#fff;line-height:1\">'+v.toFixed(0)+'<span style=\"font-size:11px;color:rgba(255,255,255,0.35)\"> V</span></div>'\n                + '<div style=\"font-size:8px;color:rgba('+c+',0.7)\">'+(ok?'✓ норма':'⚠ відхилення')+'</div>'\n              + '</div>';\n            ]]]"

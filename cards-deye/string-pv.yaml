@@ -1,0 +1,33 @@
+# Окремий стрінг
+#
+# Потрібні сутності — заміни на свої:
+#   sensor.inverter_20_pv1_power
+#   sensor.inverter_20_pv2_power
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: sensor.inverter_20_pv1_power
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: none
+grid_options:
+  columns: 6
+  rows: auto
+styles:
+  card:
+  - border-radius: 20px
+  - padding: '0'
+  - overflow: hidden
+  - height: 140px
+  - background: linear-gradient(135deg,#0a0800,#130f00)
+  - border: 1px solid rgba(255,180,0,0.12) !important
+  custom_fields:
+    body:
+    - position: absolute
+    - inset: '0'
+    - overflow: hidden
+custom_fields:
+  body: "[[[\n  const w1 = parseFloat(states['sensor.inverter_20_pv1_power']?.state ?? 0);\n  const w2 = parseFloat(states['sensor.inverter_20_pv2_power']?.state ?? 0);\n  const maxW = 13000;\n  const c = '255,180,0';\n  const BX = 12, BW = 158;\n  const bar = (w, p, lbl, y0) => {\n    const bw = Math.min(Math.round(p/100*BW), BW);\n    return '<text x=\"' + BX + '\" y=\"' + (y0-3) + '\" style=\"font-size:9px;letter-spacing:2px;fill:rgba(' + c + ',0.85)\">' + lbl + '</text>'\n      + '<rect x=\"' + BX + '\" y=\"' + y0 + '\" width=\"' + BW + '\" height=\"12\" rx=\"6\" fill=\"rgba(255,255,255,0.04)\"/>'\n      + '<rect x=\"' + BX + '\" y=\"' + y0 + '\" width=\"' + bw + '\" height=\"12\" rx=\"6\" fill=\"rgba(' + c + ',0.85)\" style=\"filter:drop-shadow(0 0 4px rgba(' + c + ',0.5));transition:width 0.8s ease\"/>'\n      + '<text x=\"186\" y=\"' + (y0+10) + '\" text-anchor=\"end\" style=\"font-size:11px;font-weight:700;fill:#fff\">' + w.toLocaleString() + '<tspan style=\"font-size:8px;fill:rgba(255,255,255,0.7)\"> W</tspan></text>';\n  };\n  const p1 = Math.min(w1/maxW*100, 100);\n  const p2 = Math.min(w2/maxW*100, 100);\n  return '<div style=\"width:100%;height:140px;overflow:hidden;position:relative\">'\n    + '<svg width=\"100%\" height=\"100%\" viewBox=\"0 0 200 140\" overflow=\"hidden\" style=\"position:absolute;inset:0\">'\n    + '<text x=\"12\" y=\"18\" style=\"font-size:9px;letter-spacing:3px;fill:rgba(' + c + ',0.7)\">ІНВЕРТОР 20кВт</text>'\n    + bar(w1, p1, 'STR 1', 32)\n    + bar(w2, p2, 'STR 2', 68)\n    + '<line x1=\"12\" y1=\"100\" x2=\"188\" y2=\"100\" stroke=\"rgba(255,255,255,0.06)\" stroke-width=\"1\"/>'\n    + '<text x=\"12\" y=\"118\" style=\"font-size:9px;letter-spacing:2px;fill:rgba(255,255,255,0.6)\">РАЗОМ</text>'\n    + '<text x=\"186\" y=\"118\" text-anchor=\"end\" style=\"font-size:14px;font-weight:700;fill:rgba(' + c + ',1)\">' + (w1+w2).toLocaleString() + '<tspan style=\"font-size:9px;fill:rgba(255,255,255,0.7)\"> W</tspan></text>'\n    + '<text x=\"12\" y=\"130\" style=\"font-size:8px;fill:rgba(255,255,255,0.26)\">max ' + maxW.toLocaleString() + ' W</text>'\n    + '</svg></div>';\n]]]"

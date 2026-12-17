@@ -1,0 +1,59 @@
+# Фітосвітло: рослина під лампою
+#
+# Потрібні сутності — заміни на свої:
+#   sensor.fito_svitlo_zhivlennia
+#   switch.fito_svitlo
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: switch.fito_svitlo
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: toggle
+custom_fields:
+  body: "[[[\n  const st = entity.state;\n  const on = st === 'on';\n  const lost = st === 'unavailable' || st === 'unknown';\n  const pink = '255,70,150';\n  const blue = '100,110,255';\n  const glow = '200,90,255';\n  const leaf = '110,230,140';\n  const cold = '125,170,135';\n  const pw = states['sensor.fito_svitlo_zhivlennia'];\n  const w = pw && !isNaN(parseFloat(pw.state)) ? Math.round(parseFloat(pw.state)) : null;\n\n  // LED-лінійка: рожеві й сині діоди по черзі\n  const leds = Array.from({length:6},(_,i)=>{\n    const c = i%2 ? blue : pink;\n    return '<circle cx=\"'+(12+i*7.2)+'\" cy=\"9.5\" r=\"1.9\" fill=\"rgba('+(on?c+',1':cold+',0.55')+')\"'\n      +(on?' style=\"filter:drop-shadow(0 0 3px rgba('+c+',1));animation:led-twinkle '+(1.1+i*0.17)+'s ease-in-out infinite '+(i*0.13)+'s\"':'')+'/>';\n  }).join('');\n  const lamp = '<rect x=\"6\" y=\"3\" width=\"48\" height=\"9\" rx=\"4.5\" fill=\"rgba('+(on?'40,20,55,0.9':cold+',0.18')+')\" stroke=\"rgba('+(on?glow+',0.7':cold+',0.7')+')\" stroke-width=\"1\"/>'+leds;\n\n  // Світловий конус, що падає на паросток\n  const cone = on\n    ? '<polygon points=\"9,12 51,12 58,64 2,64\" fill=\"rgba('+glow+',0.14)\" style=\"animation:cone-breathe 2.4s ease-in-out infinite\"/>'\n     +'<polygon points=\"18,12 42,12 46,64 14,64\" fill=\"rgba('+pink+',0.10)\" style=\"animation:cone-breathe 1.8s ease-in-out infinite 0.5s\"/>'\n    : '';\n\n  // Фотони — рожеві й сині краплі світла летять до листя\n  const photons = on\n    ? Array.from({length:8},(_,i)=>{\n        const c = i%2 ? blue : pink;\n        return '<circle cx=\"'+(12+i*5.2)+'\" cy=\"14\" r=\"1.3\" fill=\"rgba('+c+',0.95)\" style=\"animation:photon-fall '+(1.4+(i%3)*0.35)+'s linear infinite '+(i*0.21)+'s\"/>';\n      }).join('')\n    : '';\n\n  // Паросток у горщику\n  const lf = on ? 'rgba('+leaf+',0.9)' : 'rgba('+cold+',0.45)';\n  const ls = on ? 'rgba(190,255,200,0.9)' : 'rgba('+cold+',0.85)';\n  const lglow = on ? 'filter:drop-shadow(0 0 5px rgba('+leaf+',0.8));' : '';\n  const stem = '<path d=\"M30,67 C30,60 29,54 30,44\" stroke=\"'+ls+'\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/>';\n  const leafL = '<path d=\"M30,57 C23,56 17,51 15,44 C23,44 28,49 30,57 Z\" fill=\"'+lf+'\" stroke=\"'+ls+'\" stroke-width=\"0.8\"'\n    +' style=\"'+lglow+'transform-box:fill-box;transform-origin:100% 100%;animation:'+(on?'leaf-sway 3s':'leaf-droop 5s')+' ease-in-out infinite\"/>';\n  const leafR = '<path d=\"M30,50 C37,48 42,42 44,35 C36,35 31,41 30,50 Z\" fill=\"'+lf+'\" stroke=\"'+ls+'\" stroke-width=\"0.8\"'\n    +' style=\"'+lglow+'transform-box:fill-box;transform-origin:0% 100%;animation:'+(on?'leaf-sway 3.4s':'leaf-droop 5.6s')+' ease-in-out infinite reverse\"/>';\n  const bud = '<path d=\"M30,45 C27,41 28,37 30,35 C32,37 33,41 30,45 Z\" fill=\"'+lf+'\" style=\"'+lglow+'\"/>';\n  const pc = on ? glow : cold;\n  const pot = '<rect x=\"18\" y=\"66\" width=\"24\" height=\"4\" rx=\"1.5\" fill=\"rgba('+pc+',0.45)\"/>'\n    +'<path d=\"M20,70 L40,70 L37.5,81 L22.5,81 Z\" fill=\"rgba('+pc+',0.25)\" stroke=\"rgba('+pc+',0.5)\" stroke-width=\"0.8\"/>';\n\n  // Пил, коли вимкнено — як на інших картках\n  const dust = !on\n    ? Array.from({length:7},(_,i)=>\n        '<circle cx=\"'+(12+i*24)+'\" cy=\"'+(18+Math.sin(i*2.1)*28+(i%2)*18)+'\" r=\"2\"'\n        +' fill=\"rgba('+cold+',0.75)\" style=\"animation:dust-float '+(3.1+i*0.42)+'s ease-in-out infinite '+(0.3+i*0.37)+'s\"/>'\n      ).join('')\n    : '';\n\n  const head = on ? glow+',0.75' : cold+',0.9';\n  const line2 = lost\n    ? '<div style=\"font-size:clamp(9.9px,10.67cqw,21.6px);font-weight:700;color:rgba(255,120,120,0.75);margin-top:clamp(5px,4cqw,8.1px)\">НЕМА<br>ЗВʼЯЗКУ</div>'\n    : on\n      ? '<div style=\"font-size:clamp(14.9px,16cqw,32.4px);font-weight:700;color:#fff;margin-top:clamp(5px,4cqw,8.1px);animation:lux-glow 2s ease-in-out infinite\">ON</div>'\n      : '<div style=\"font-size:clamp(12.4px,13.33cqw,27px);font-weight:700;color:rgba('+cold+',0.55);margin-top:clamp(5px,4cqw,8.1px);animation:off-breathe 4s ease-in-out infinite\">OFF</div>';\n  const line3 = lost\n    ? '<div style=\"font-size:clamp(5px,5.33cqw,10.8px);letter-spacing:clamp(0.5px,1cqw,2px);color:rgba(255,120,120,0.5);margin-top:clamp(5px,4cqw,8.1px)\">● ПЕРЕВІР ПРИСТРІЙ</div>'\n    : on\n      ? '<div style=\"font-size:clamp(5px,5.33cqw,10.8px);letter-spacing:clamp(0.5px,1cqw,2px);color:rgba('+leaf+',0.75);margin-top:clamp(5px,4cqw,8.1px);animation:off-breathe 2s ease-in-out infinite\">● РІСТ'+(w!==null?' · '+w+' Вт':'')+'</div>'\n      : '<div style=\"font-size:clamp(5px,5.33cqw,10.8px);letter-spacing:clamp(0.5px,1cqw,2px);color:rgba('+cold+',0.45);margin-top:clamp(5px,5.33cqw,10.8px);animation:off-breathe 4s ease-in-out infinite 1.2s\">● ОЧІКУВАННЯ</div>';\n\n  return '<div style=\"width:100%;height:130px;font-family:monospace;overflow:hidden;position:relative;container-type:inline-size\">'\n    +(on?'<div style=\"position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba('+glow+',0.36) 0%,rgba('+pink+',0.12) 42%,transparent 70%);animation:room-glow 2.2s ease-in-out infinite\"></div>':'')\n    +(on?'<div style=\"position:absolute;inset:0;background:radial-gradient(ellipse at 22% 85%,rgba('+leaf+',0.16) 0%,transparent 45%);animation:warm-flash 3s ease-in-out infinite 0.8s\"></div>':'')\n    +(!on?'<div style=\"position:absolute;inset:0;background:radial-gradient(ellipse at 28% 35%,rgba('+cold+',0.18) 0%,rgba('+cold+',0.05) 55%,transparent 75%)\"></div>':'')\n    +(!on?'<svg width=\"100%\" height=\"100%\" style=\"position:absolute;inset:0\" viewBox=\"0 0 200 130\">'+dust+'</svg>':'')\n    +(on?'<div style=\"position:absolute;inset:0;border-radius:clamp(12.4px,13.33cqw,27px);box-shadow:inset 0 0 0 1px rgba('+glow+',0.4),0 0 30px rgba('+glow+',0.18);pointer-events:none\"></div>':'')\n    +'<div style=\"position:absolute;inset:0;display:flex;align-items:center;padding:0 clamp(2.5px,2.67cqw,5.4px) 0 clamp(3.7px,4cqw,8.1px);gap:clamp(5px,2.67cqw,5.4px)\">'\n      +'<div style=\"flex-shrink:0\">'\n        +'<svg style=\"width:clamp(37.2px,40cqw,81px);height:clamp(52.1px,56cqw,113.4px);display:block;overflow:visible\" viewBox=\"0 0 60 84\">'\n          +cone+lamp+photons+stem+leafL+leafR+bud+pot\n        +'</svg>'\n      +'</div>'\n      +'<div style=\"flex:1;min-width:0\">'\n        +'<div style=\"font-size:clamp(6.2px,6.67cqw,13.5px);letter-spacing:clamp(1px,2cqw,4.1px);color:rgba('+head+')\">ФІТО</div>'\n        +line2+line3\n      +'</div>'\n    +'</div>'\n  +'</div>';\n]]]"
+styles:
+  card:
+  - border-radius: 20px
+  - padding: '0'
+  - overflow: hidden
+  - height: 130px
+  - background: linear-gradient(135deg,#111a13,#172019)
+  - border: 1px solid rgba(125,170,135,0.25) !important
+  custom_fields:
+    body:
+    - position: absolute
+    - inset: '0'
+    - overflow: hidden
+extra_styles: '
+
+  @keyframes led-twinkle{0%,100%{opacity:.55}50%{opacity:1}}
+
+  @keyframes cone-breathe{0%,100%{opacity:.45}50%{opacity:1}}
+
+  @keyframes photon-fall{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:.9}100%{transform:translateY(36px);opacity:0}}
+
+  @keyframes leaf-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+
+  @keyframes leaf-droop{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+
+  @keyframes room-glow{0%,100%{opacity:.45}50%{opacity:1}}
+
+  @keyframes warm-flash{0%,100%{opacity:.25}40%{opacity:.8}}
+
+  @keyframes off-breathe{0%,100%{opacity:.67}50%{opacity:1}}
+
+  @keyframes dust-float{0%{transform:translate(0,0);opacity:.1}25%{opacity:.5}50%{transform:translate(5px,-14px);opacity:.6}75%{opacity:.4}100%{transform:translate(0,0);opacity:.1}}
+
+  @keyframes lux-glow{0%,100%{opacity:.75}50%{opacity:1}}
+
+  '
+grid_options:
+  columns: 4
+  rows: auto
+triggers_update:
+- switch.fito_svitlo
+- sensor.fito_svitlo_zhivlennia

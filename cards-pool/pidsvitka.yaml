@@ -1,0 +1,69 @@
+# Підсвітка басейну
+#
+# Потрібні сутності — заміни на свої:
+#   switch.osvitlennia_baseinu
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: switch.osvitlennia_baseinu
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: toggle
+custom_fields:
+  body: "[[[\n  const on = entity.state === 'on';\n  const wc  = '0,190,255';    // water/light color\n  const wcd = '0,140,200';    // deeper water\n  const off_c = '100,155,220'; // off state\n\n  // ── Water background fill ──────────────────────────────────────────\n  const waterBg = '<rect x=\"0\" y=\"22\" width=\"60\" height=\"60\" fill=\"rgba('+(on?wcd+',0.2':off_c+',0.1')+')\" style=\"animation:water-shimmer 3s ease-in-out infinite\"/>';\n\n  // ── Light cone from fixture ────────────────────────────────────────\n  const cone = on\n    ? '<path d=\"M30,78 L4,24 L56,24 Z\" fill=\"rgba('+wc+',0.13)\" style=\"animation:cone-breathe 2s ease-in-out infinite\"/>'\n      +'<path d=\"M30,78 L12,24 L48,24 Z\" fill=\"rgba(180,240,255,0.09)\" style=\"animation:cone-breathe 2s ease-in-out infinite 0.4s\"/>'\n      +'<path d=\"M30,78 L20,24 L40,24 Z\" fill=\"rgba(220,248,255,0.07)\" style=\"animation:cone-breathe 1.5s ease-in-out infinite 0.2s\"/>'\n    : '';\n\n  // ── Caustic sparkles (light refraction in water) ───────────────────\n  const caustics = on ? Array.from({length:14},(_,i)=>{\n    const x = (3+i*4.2).toFixed(1);\n    const y = (30+Math.sin(i*1.4)*13+(i%3)*7).toFixed(1);\n    const r = (0.7+(i%3)*0.55).toFixed(1);\n    const dur = (0.9+i*0.17).toFixed(1);\n    const del = (i*0.13).toFixed(2);\n    return '<circle cx=\"'+x+'\" cy=\"'+y+'\" r=\"'+r+'\" fill=\"rgba('+wc+',0.85)\" style=\"animation:sparkle '+dur+'s ease-in-out infinite '+del+'s\"/>';\n  }).join('') : '';\n\n  // ── Bubbles rising (ON) ────────────────────────────────────────────\n  const bubbles = on ? Array.from({length:6},(_,i)=>{\n    const x = (8+i*9).toFixed(0);\n    const dur = (1.6+i*0.35).toFixed(1);\n    const del = (i*0.55).toFixed(1);\n    const r = i%2===0 ? '1.2' : '0.8';\n    return '<circle cx=\"'+x+'\" cy=\"68\" r=\"'+r+'\" fill=\"none\" stroke=\"rgba('+wc+',0.5)\" stroke-width=\"0.8\" style=\"animation:bubble-rise '+dur+'s ease-in infinite '+del+'s\"/>';\n  }).join('') : '';\n\n  // ── Surface waves ──────────────────────────────────────────────────\n  const wave1 = '<path d=\"M0,23 Q7,18 15,23 Q23,28 30,23 Q37,18 45,23 Q52,18 60,23\" fill=\"none\"'\n    +' stroke=\"rgba('+wc+','+(on?'0.75':'0.25')+')\" stroke-width=\"1.6\" stroke-linecap=\"round\"'\n    +' style=\"animation:wave-move 2.2s ease-in-out infinite\"/>';\n  const wave2 = '<path d=\"M0,26 Q9,21 18,26 Q27,31 36,26 Q45,21 60,26\" fill=\"none\"'\n    +' stroke=\"rgba('+wc+','+(on?'0.4':'0.12')+')\" stroke-width=\"1\" stroke-linecap=\"round\"'\n    +' style=\"animation:wave-move2 3s ease-in-out infinite 0.6s\"/>';\n\n  // ── Surface ripple rings (ON) ──────────────────────────────────────\n  const ripples = on\n    ? '<ellipse cx=\"30\" cy=\"23\" rx=\"6\" ry=\"2.5\" fill=\"none\" stroke=\"rgba('+wc+',0.5)\" stroke-width=\"1\" style=\"animation:ripple-out 2.2s ease-out infinite\"/>'\n      +'<ellipse cx=\"30\" cy=\"23\" rx=\"6\" ry=\"2.5\" fill=\"none\" stroke=\"rgba('+wc+',0.3)\" stroke-width=\"1\" style=\"animation:ripple-out 2.2s ease-out infinite 0.8s\"/>'\n      +'<ellipse cx=\"30\" cy=\"23\" rx=\"6\" ry=\"2.5\" fill=\"none\" stroke=\"rgba('+wc+',0.15)\" stroke-width=\"1\" style=\"animation:ripple-out 2.2s ease-out infinite 1.6s\"/>'\n    : '';\n\n  // ── Surface glass shine ────────────────────────────────────────────\n  const shine = '<path d=\"M8,24 C18,19 42,19 52,24\" fill=\"none\"'\n    +' stroke=\"rgba(200,240,255,'+(on?'0.2':'0.06')+')\" stroke-width=\"2\" stroke-linecap=\"round\"/>';\n\n  // ── Pool light fixture (bottom) ────────────────────────────────────\n  // Housing frame\n  const housing = '<rect x=\"17\" y=\"72\" width=\"26\" height=\"9\" rx=\"4.5\"'\n    +' fill=\"rgba('+(on?wc+',0.18':off_c+',0.25')+')\"'\n    +' stroke=\"rgba('+(on?wc+',0.6':off_c+',0.45')+')\" stroke-width=\"1\"'\n    +(on?' style=\"animation:fixture-glow 2s ease-in-out infinite\"':'')\n    +'/>';\n  // Lens (bright center circle)\n  const lens = '<circle cx=\"30\" cy=\"76.5\" r=\"5\"'\n    +' fill=\"rgba('+(on?'200,245,255,0.9':'140,180,210,0.35')+')\"'\n    +(on?' style=\"animation:halo-pulse 1.5s ease-in-out infinite\"':'')\n    +'/>';\n  // Lens inner glow\n  const lensGlow = on\n    ? '<circle cx=\"30\" cy=\"76.5\" r=\"3\" fill=\"rgba(240,252,255,0.95)\" style=\"animation:sparkle 1.2s ease-in-out infinite\"/>'\n      +'<circle cx=\"30\" cy=\"76.5\" r=\"9\" fill=\"rgba('+wc+',0.2)\" style=\"animation:halo-pulse 1.5s ease-in-out infinite 0.3s\"/>'\n    : '';\n  // Mounting screws\n  const screws = '<circle cx=\"21\" cy=\"76.5\" r=\"1.5\" fill=\"rgba('+(on?wc+',0.4':off_c+',0.3')+')\"/>'\n               + '<circle cx=\"39\" cy=\"76.5\" r=\"1.5\" fill=\"rgba('+(on?wc+',0.4':off_c+',0.3')+')\"/>';\n\n  // ── Dust particles (OFF) ───────────────────────────────────────────\n  const dust = !on ? Array.from({length:7},(_,i)=>\n    '<circle cx=\"'+(10+i*22)+'\" cy=\"'+(25+Math.sin(i*2.3)*18+(i%2)*15)+'\" r=\"1.8\"'\n    +' fill=\"rgba('+off_c+',0.75)\" style=\"animation:bubble-rise '+(3+i*0.5)+'s ease-in-out infinite '+(0.4+i*0.38)+'s\"/>'\n  ).join('') : '';\n\n  return '<div style=\"width:100%;height:130px;font-family:monospace;overflow:hidden;position:relative;container-type:inline-size\">'\n    // Background glow ON\n    +(on?'<div style=\"position:absolute;inset:0;background:radial-gradient(ellipse at 40% 85%,rgba('+wc+',0.35) 0%,rgba(0,100,180,0.15) 45%,transparent 70%);animation:room-glow 2s ease-in-out infinite\"></div>':'')\n    // Subtle bg OFF\n    +(!on?'<div style=\"position:absolute;inset:0;background:radial-gradient(ellipse at 40% 80%,rgba('+off_c+',0.22) 0%,rgba('+off_c+',0.06) 55%,transparent 75%)\"></div>':'')\n    // Dust SVG OFF\n    +(!on?'<svg width=\"100%\" height=\"100%\" style=\"position:absolute;inset:0\" viewBox=\"0 0 200 130\">'+dust+'</svg>':'')\n    // Border glow ON\n    +(on?'<div style=\"position:absolute;inset:0;border-radius:clamp(12.4px,13.33cqw,27px);box-shadow:inset 0 0 0 1px rgba('+wc+',0.3),0 0 25px rgba(0,150,220,0.18);pointer-events:none\"></div>':'')\n    +'<div style=\"position:absolute;inset:0;display:flex;align-items:center;padding:0 clamp(2.5px,2.67cqw,5.4px) 0 clamp(3.7px,4cqw,8.1px);gap:clamp(5px,2.67cqw,5.4px)\">'\n      +'<div style=\"flex-shrink:0\">'\n        +'<svg style=\"width:clamp(37.2px,40cqw,81px);height:clamp(49.6px,53.33cqw,108px);display:block;overflow:visible\" viewBox=\"0 0 60 82\">'\n          +waterBg+cone+caustics+bubbles+wave1+wave2+ripples+shine+housing+lensGlow+lens+screws\n        +'</svg>'\n      +'</div>'\n      +'<div style=\"flex:1;min-width:0\">'\n        +'<div style=\"font-size:clamp(6.2px,6.67cqw,13.5px);letter-spacing:clamp(1px,2cqw,4.1px);color:rgba('+(on?wc+',0.75':off_c+',0.9')+')\">БАСЕЙН</div>'\n        +(on\n          ?'<div style=\"font-size:clamp(11.2px,12cqw,24.3px);font-weight:700;color:#fff;margin-top:clamp(5px,4cqw,8.1px);animation:lux-glow 2s ease-in-out infinite;line-height:1.1\">ON<br>КА</div>'\n           +'<div style=\"font-size:clamp(5px,5.33cqw,10.8px);letter-spacing:clamp(0.5px,1cqw,2px);color:rgba('+wc+',0.55);margin-top:clamp(5px,2.67cqw,5.4px);animation:off-breathe 2s ease-in-out infinite\">● АКТИВНО</div>'\n          :'<div style=\"font-size:clamp(12.4px,13.33cqw,27px);font-weight:700;color:rgba('+off_c+',0.6);margin-top:clamp(5px,4cqw,8.1px);animation:off-breathe 4s ease-in-out infinite\">OFF</div>'\n           +'<div style=\"font-size:clamp(5px,5.33cqw,10.8px);letter-spacing:clamp(0.5px,1cqw,2px);color:rgba('+off_c+',0.45);margin-top:clamp(5px,5.33cqw,10.8px);animation:off-breathe 4s ease-in-out infinite 1.2s\">● ОЧІКУВАННЯ</div>')\n      +'</div>'\n    +'</div>'\n  +'</div>';\n]]]"
+styles:
+  card:
+  - border-radius: 20px
+  - padding: '0'
+  - overflow: hidden
+  - height: 130px
+  - background: linear-gradient(135deg,#0e1a2a,#152235)
+  - border: 1px solid rgba(100,155,220,0.25) !important
+  custom_fields:
+    body:
+    - position: absolute
+    - inset: '0'
+    - overflow: hidden
+extra_styles: '
+
+  @keyframes wave-move{0%,100%{transform:translateX(0) scaleY(1)}50%{transform:translateX(-5px) scaleY(1.4)}}
+
+  @keyframes wave-move2{0%,100%{transform:translateX(0) scaleY(1)}50%{transform:translateX(5px) scaleY(0.8)}}
+
+  @keyframes bubble-rise{0%{transform:translateY(0);opacity:0}15%{opacity:0.7}80%{opacity:0.35}100%{transform:translateY(-38px);opacity:0}}
+
+  @keyframes ripple-out{0%{transform:scale(0.4);opacity:0.7}100%{transform:scale(3);opacity:0}}
+
+  @keyframes sparkle{0%,100%{opacity:0.05;transform:scale(0.7)}50%{opacity:1;transform:scale(1.5)}}
+
+  @keyframes cone-breathe{0%,100%{opacity:0.3}50%{opacity:0.8}}
+
+  @keyframes room-glow{0%,100%{opacity:0.45}50%{opacity:1}}
+
+  @keyframes off-breathe{0%,100%{opacity:0.67}50%{opacity:1}}
+
+  @keyframes lux-glow{0%,100%{opacity:0.75}50%{opacity:1}}
+
+  @keyframes fixture-glow{0%{filter:drop-shadow(0 0 4px rgba(0,200,255,0.4))}40%{filter:drop-shadow(0 0 18px rgba(0,220,255,1)) brightness(1.2)}70%{filter:drop-shadow(0 0 10px rgba(0,180,255,0.7))}100%{filter:drop-shadow(0 0 4px rgba(0,200,255,0.4))}}
+
+  @keyframes water-shimmer{0%,100%{opacity:0.12}50%{opacity:0.28}}
+
+  @keyframes halo-pulse{0%,100%{opacity:0.2;transform:scale(0.9)}50%{opacity:0.6;transform:scale(1.1)}}
+
+  '
+grid_options:
+  columns: 4
+  rows: auto
+hold_action:
+  action: call-service
+  service: script.turn_on
+  service_data:
+    entity_id: script.pool_light_color_cycle
+double_tap_action:
+  action: call-service
+  service: script.turn_off
+  service_data:
+    entity_id: script.pool_light_color_cycle

@@ -1,0 +1,51 @@
+# Знищувач комах: ліхтар із розрядами
+#
+# Потрібні сутності — заміни на свої:
+#   switch.znishchuvacha_komakh_terasa
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: switch.znishchuvacha_komakh_terasa
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: toggle
+custom_fields:
+  body: "[[[\nconst on = entity.state === 'on';\nconst uv = '140,80,255';\nconst off = '150,150,170';\nconst rgb = on ? uv : off;\n\n// Bugs flying toward the lamp when ON\nconst bugs = on ? Array.from({length:6},(_,i)=>{\n  const bx = 8+i*10+(i%2)*5;\n  const by = 15+Math.sin(i*1.7)*22+(i%2)*12;\n  const bs = 1.2+i*0.15;\n  return '<g style=\"animation:bug-fly '+(2.5+i*0.4)+'s ease-in-out infinite '+(i*0.35)+'s\">'\n    +'<circle cx=\"'+bx+'\" cy=\"'+by+'\" r=\"'+bs+'\" fill=\"rgba('+uv+',0.5)\"/>'\n    +'<line x1=\"'+(bx-1.5)+'\" y1=\"'+(by-1)+'\" x2=\"'+(bx-3)+'\" y2=\"'+(by-2.5)+'\" stroke=\"rgba('+uv+',0.3)\" stroke-width=\"0.5\"/>'\n    +'<line x1=\"'+(bx+1.5)+'\" y1=\"'+(by-1)+'\" x2=\"'+(bx+3)+'\" y2=\"'+(by-2.5)+'\" stroke=\"rgba('+uv+',0.3)\" stroke-width=\"0.5\"/>'\n    +'</g>';\n}).join('') : '';\n\n// Zap sparks when ON\nconst zaps = on ? Array.from({length:4},(_,i)=>{\n  const zx = 24+i*3;\n  const zy = 18+i*8;\n  return '<line x1=\"'+zx+'\" y1=\"'+zy+'\" x2=\"'+(zx+2)+'\" y2=\"'+(zy-3)+'\" stroke=\"rgba(255,255,100,0.7)\" stroke-width=\"0.8\" stroke-linecap=\"round\" style=\"animation:zap-flash '+(0.4+i*0.15)+'s ease-in-out infinite '+(i*0.2)+'s\"/>';\n}).join('') : '';\n\n// Dust/moths when OFF\nconst dust = !on ? Array.from({length:5},(_,i)=>\n  '<circle cx=\"'+(15+i*8)+'\" cy=\"'+(20+Math.sin(i*2)*18)+'\" r=\"1.5\" fill=\"rgba(150,150,170,0.5)\" style=\"animation:dust-float '+(3+i*0.5)+'s ease-in-out infinite '+(i*0.3)+'s\"/>'\n).join('') : '';\n\nreturn '<div style=\"width:100%;height:130px;font-family:monospace;overflow:hidden;position:relative;container-type:inline-size\">'\n  +(on\n    ?'<div style=\"position:absolute;inset:0;background:radial-gradient(ellipse at 28% 40%,rgba('+uv+',0.2) 0%,transparent 65%);animation:room-glow 2.5s ease-in-out infinite\"></div>'\n    :'<div style=\"position:absolute;inset:0;background:radial-gradient(ellipse at 28% 40%,rgba(150,150,170,0.12) 0%,transparent 70%)\"></div>')\n  +(!on?'<svg width=\"100%\" height=\"100%\" style=\"position:absolute;inset:0\" viewBox=\"0 0 220 130\" preserveAspectRatio=\"none\">'+dust+'</svg>':'')\n  +(on?'<div style=\"position:absolute;inset:0;border-radius:clamp(12.4px,13.33cqw,27px);box-shadow:inset 0 0 0 1px rgba('+uv+',0.22);pointer-events:none\"></div>':'')\n  +'<div style=\"position:absolute;inset:0;display:flex;align-items:center;padding:0 clamp(2.5px,2.67cqw,5.4px) 0 clamp(3.7px,4cqw,8.1px);gap:clamp(5px,2.67cqw,5.4px)\">'\n    +'<div style=\"flex-shrink:0\">'\n      +'<svg style=\"width:clamp(39.7px,42.67cqw,86.4px);height:clamp(49.6px,53.33cqw,108px);display:block;overflow:visible\" viewBox=\"0 0 60 78\" overflow=\"hidden\">'\n        // UV glow halo\n        +(on?'<circle cx=\"30\" cy=\"36\" r=\"28\" fill=\"rgba('+uv+',0.06)\" style=\"animation:halo-pulse 2.5s ease-in-out infinite\"/>':'')\n        +(on?'<circle cx=\"30\" cy=\"36\" r=\"20\" fill=\"rgba('+uv+',0.1)\" style=\"animation:halo-pulse 2s ease-in-out infinite 0.3s\"/>':'')\n\n        // Top cap\n        +'<rect x=\"18\" y=\"8\" width=\"24\" height=\"6\" rx=\"2\" fill=\"rgba('+rgb+','+(on?'0.5':'0.3')+')\"/>'\n        // Hanging hook\n        +'<path d=\"M28,8 L28,4 Q30,2 32,4 L32,8\" fill=\"none\" stroke=\"rgba('+rgb+','+(on?'0.6':'0.4')+')\" stroke-width=\"1.2\"/>'\n\n        // Outer cage/grid - vertical bars\n        +'<line x1=\"18\" y1=\"14\" x2=\"18\" y2=\"58\" stroke=\"rgba('+rgb+','+(on?'0.45':'0.3')+')\" stroke-width=\"1\"/>'\n        +'<line x1=\"24\" y1=\"14\" x2=\"24\" y2=\"58\" stroke=\"rgba('+rgb+','+(on?'0.35':'0.2')+')\" stroke-width=\"0.7\"/>'\n        +'<line x1=\"30\" y1=\"14\" x2=\"30\" y2=\"58\" stroke=\"rgba('+rgb+','+(on?'0.35':'0.2')+')\" stroke-width=\"0.7\"/>'\n        +'<line x1=\"36\" y1=\"14\" x2=\"36\" y2=\"58\" stroke=\"rgba('+rgb+','+(on?'0.35':'0.2')+')\" stroke-width=\"0.7\"/>'\n        +'<line x1=\"42\" y1=\"14\" x2=\"42\" y2=\"58\" stroke=\"rgba('+rgb+','+(on?'0.45':'0.3')+')\" stroke-width=\"1\"/>'\n\n        // Horizontal rings\n        +'<line x1=\"18\" y1=\"14\" x2=\"42\" y2=\"14\" stroke=\"rgba('+rgb+','+(on?'0.5':'0.3')+')\" stroke-width=\"1\"/>'\n        +'<line x1=\"18\" y1=\"26\" x2=\"42\" y2=\"26\" stroke=\"rgba('+rgb+','+(on?'0.3':'0.2')+')\" stroke-width=\"0.7\"/>'\n        +'<line x1=\"18\" y1=\"38\" x2=\"42\" y2=\"38\" stroke=\"rgba('+rgb+','+(on?'0.3':'0.2')+')\" stroke-width=\"0.7\"/>'\n        +'<line x1=\"18\" y1=\"50\" x2=\"42\" y2=\"50\" stroke=\"rgba('+rgb+','+(on?'0.3':'0.2')+')\" stroke-width=\"0.7\"/>'\n        +'<line x1=\"18\" y1=\"58\" x2=\"42\" y2=\"58\" stroke=\"rgba('+rgb+','+(on?'0.5':'0.3')+')\" stroke-width=\"1\"/>'\n\n        // UV tube inside - the glowing tube\n        +'<rect x=\"26\" y=\"16\" width=\"8\" height=\"40\" rx=\"4\" fill=\"rgba('+rgb+','+(on?'0.25':'0.08')+')\"'\n        +(on?' style=\"filter:drop-shadow(0 0 10px rgba('+uv+',0.8));animation:uv-glow 1.8s ease-in-out infinite\"':' style=\"animation:off-breathe 4s ease-in-out infinite\"')\n        +'/>'\n        // Inner bright core\n        +(on?'<rect x=\"28\" y=\"18\" width=\"4\" height=\"36\" rx=\"2\" fill=\"rgba(180,140,255,0.5)\" style=\"animation:uv-core 1.5s ease-in-out infinite\"/>':'')\n        // Top/bottom tube caps\n        +'<rect x=\"25\" y=\"15\" width=\"10\" height=\"3\" rx=\"1.5\" fill=\"rgba('+rgb+','+(on?'0.6':'0.3')+')\"/>'\n        +'<rect x=\"25\" y=\"54\" width=\"10\" height=\"3\" rx=\"1.5\" fill=\"rgba('+rgb+','+(on?'0.6':'0.3')+')\"/>'\n\n        // Bottom tray\n        +'<rect x=\"16\" y=\"60\" width=\"28\" height=\"5\" rx=\"2\" fill=\"rgba('+rgb+','+(on?'0.3':'0.15')+')\"/>'\n\n        // Bugs + zaps\n        +bugs+zaps\n      +'</svg>'\n    +'</div>'\n    +'<div style=\"flex:1;min-width:0\">'\n      +'<div style=\"font-size:clamp(6.2px,6.67cqw,13.5px);letter-spacing:clamp(1px,2cqw,4.1px);color:rgba('+rgb+','+(on?'0.65':'0.85')+')\">ЗНИЩУВАЧ</div>'\n      +'<div style=\"font-size:clamp(5.6px,6cqw,12.2px);letter-spacing:clamp(0.3px,0.67cqw,1.4px);color:rgba('+rgb+','+(on?'0.4':'0.6')+');margin-top:clamp(5px,0.67cqw,1.4px)\">КОМАХ</div>'\n      +(on\n        ?'<div style=\"font-size:clamp(14.9px,16cqw,32.4px);font-weight:700;color:#fff;margin-top:clamp(5px,4cqw,8.1px);text-shadow:0 0 12px rgba('+uv+',0.4)\">ON</div>'\n         +'<div style=\"font-size:clamp(5px,5.33cqw,10.8px);letter-spacing:clamp(0.5px,1cqw,2px);color:rgba('+uv+',0.55);margin-top:clamp(5px,5.33cqw,10.8px);animation:off-breathe 2s ease-in-out infinite\">\\u26a1 UV АКТИВНИЙ</div>'\n        :'<div style=\"font-size:clamp(14.9px,16cqw,32.4px);font-weight:700;color:rgba(150,150,170,0.75);margin-top:clamp(5px,4cqw,8.1px);animation:off-breathe 4s ease-in-out infinite\">OFF</div>'\n         +'<div style=\"font-size:clamp(5px,5.33cqw,10.8px);letter-spacing:clamp(0.5px,1cqw,2px);color:rgba(150,150,170,0.55);margin-top:clamp(5px,5.33cqw,10.8px);animation:off-breathe 4s ease-in-out infinite 1s\">\\u25cf \\u041e\\u0427\\u0406\\u041a\\u0423\\u0412\\u0410\\u041d\\u041d\\u042f</div>')\n    +'</div>'\n  +'</div>'\n+'</div>';\n]]]"
+styles:
+  card:
+  - border-radius: 20px
+  - padding: '0'
+  - overflow: hidden
+  - height: 130px
+  - background: linear-gradient(135deg,#131318,#1a1a22)
+  - border: 1px solid rgba(150,150,170,0.25) !important
+  custom_fields:
+    body:
+    - position: absolute
+    - inset: '0'
+    - overflow: hidden
+extra_styles: '
+
+  @keyframes uv-glow{0%,100%{filter:drop-shadow(0 0 6px rgba(140,80,255,0.5))}50%{filter:drop-shadow(0 0 18px rgba(140,80,255,1))}}
+
+  @keyframes uv-core{0%,100%{opacity:0.4}50%{opacity:0.85}}
+
+  @keyframes halo-pulse{0%,100%{opacity:0.35;transform:scale(0.93)}50%{opacity:0.75;transform:scale(1.07)}}
+
+  @keyframes bug-fly{0%{transform:translate(0,0);opacity:0.3}30%{transform:translate(4px,-3px);opacity:0.8}60%{transform:translate(-2px,2px);opacity:0.5}100%{transform:translate(0,0);opacity:0.3}}
+
+  @keyframes zap-flash{0%,100%{opacity:0}40%{opacity:1}60%{opacity:0.3}80%{opacity:0.9}}
+
+  @keyframes room-glow{0%,100%{opacity:0.55}50%{opacity:1}}
+
+  @keyframes off-breathe{0%,100%{opacity:0.65}50%{opacity:1}}
+
+  @keyframes dust-float{0%{transform:translate(0,0);opacity:0.45}50%{transform:translate(5px,-12px);opacity:0.85}100%{transform:translate(0,0);opacity:0.45}}
+
+  '
+grid_options:
+  columns: 4
+  rows: auto

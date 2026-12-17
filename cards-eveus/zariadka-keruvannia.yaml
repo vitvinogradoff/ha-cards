@@ -1,0 +1,32 @@
+# Зарядка: пуск і стоп
+#
+# Потрібні сутності — заміни на свої:
+#   sensor.eveus_1_current_set_2
+#   sensor.eveus_1_power_2
+#   sensor.eveus_1_session_energy_2
+#   sensor.eveus_1_session_time_2
+#   sensor.eveus_1_state_2
+#   switch.eveus_1_stop_charging_2
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: switch.eveus_1_stop_charging_2
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: toggle
+extra_styles: '@keyframes bolt-pulse{0%,100%{opacity:.5;transform:scale(0.9)}50%{opacity:1;transform:scale(1.15)}}@keyframes flow{0%{stroke-dashoffset:30}100%{stroke-dashoffset:0}}@keyframes charge-glow{0%,100%{box-shadow:0 6px 20px rgba(39,174,96,0.4)}50%{box-shadow:0 6px 36px rgba(39,174,96,0.75)}}'
+styles:
+  card:
+  - border-radius: 18px
+  - padding: 16px 12px
+  - transition: all 0.35s ease
+  - background: '[[[ const pwr=parseFloat(states[''sensor.eveus_1_power_2'']?.state??0); const st=states[''sensor.eveus_1_state_2'']?.state??''''; if(pwr>50)return''linear-gradient(145deg,#0d3320,#1a6b3a)''; if(st===''Charge Complete'')return''linear-gradient(145deg,#0d2137,#1a3a5c)''; return''linear-gradient(145deg,#1c2a3a,#2d4a6a)''; ]]]'
+  - box-shadow: '[[[ const pwr=parseFloat(states[''sensor.eveus_1_power_2'']?.state??0); const st=states[''sensor.eveus_1_state_2'']?.state??''''; if(pwr>50)return''0 6px 20px rgba(39,174,96,0.45)''; if(st===''Charge Complete'')return''0 6px 20px rgba(52,152,219,0.35)''; return''0 4px 14px rgba(0,0,0,0.3)''; ]]]'
+  custom_fields:
+    c:
+    - width: 100%
+custom_fields:
+  c: "[[[\nconst pwr   = parseFloat(states['sensor.eveus_1_power_2']?.state ?? 0);\nconst sess  = parseFloat(states['sensor.eveus_1_session_energy_2']?.state ?? 0);\nconst time  = states['sensor.eveus_1_session_time_2']?.state ?? '—';\nconst curA  = parseFloat(states['sensor.eveus_1_current_set_2']?.state ?? 0);\nconst st_state = states['sensor.eveus_1_state_2']?.state ?? '';\nconst stop  = entity.state === 'on';\nconst charging = pwr > 50;\nconst isConn   = st_state === 'Connected' || st_state === 'Charge Complete' || charging;\nconst isComplete = st_state === 'Charge Complete';\nconst stColor  = charging ? '#2ecc71' : isComplete ? '#3498db' : isConn ? '#f39c12' : 'rgba(255,255,255,0.35)';\nconst stLabel  = charging ? 'Заряджає' : st_state === 'Charge Complete' ? 'Заряджено' : isConn ? 'Очікування' : 'Не підключено';\nconst ps = charging ? 'rgba(46,204,113,0.9)' : isConn ? 'rgba(243,156,18,0.8)' : 'rgba(80,110,140,0.5)';\nconst pk = charging ? 'rgba(46,204,113,1)'   : isConn ? 'rgba(243,156,18,0.9)' : 'rgba(60,100,140,0.6)';\nconst ba = charging ? 'bolt-pulse 1s ease-in-out infinite' : 'none';\nconst dot = (x, a, d) => `<circle cx=\"${x}\" cy=\"24\" r=\"2\"\n  fill=\"${charging ? `rgba(46,204,113,${a})` : 'rgba(255,255,255,0.12)'}\"\n  style=\"${charging ? `animation:bolt-pulse 1s ease-in-out infinite ${d}` : ''}\"/>`;\nreturn `\n<div style=\"text-align:center\">\n  <svg width=\"68\" height=\"64\" viewBox=\"0 0 68 64\" style=\"overflow:visible;margin-bottom:3px\">\n    <rect x=\"18\" y=\"2\" width=\"32\" height=\"28\" rx=\"5\" fill=\"rgba(0,0,0,0.3)\" stroke=\"${pk}\" stroke-width=\"2\"/>\n    <rect x=\"22\" y=\"6\" width=\"24\" height=\"12\" rx=\"3\"\n      fill=\"${charging ? 'rgba(46,204,113,0.2)' : isConn ? 'rgba(243,156,18,0.15)' : 'rgba(255,255,255,0.05)'}\"/>\n    <text x=\"34\" y=\"16\" text-anchor=\"middle\"\n      style=\"font-size:9px;fill:${stColor};animation:${ba}\">⚡</text>\n    ${dot(25, 0.9, '')}\n    ${dot(31, 0.7, '.2s')}\n    ${dot(37, 0.5, '.4s')}\n    ${dot(43, 0.3, '.6s')}\n    <line x1=\"34\" y1=\"30\" x2=\"34\" y2=\"42\" stroke=\"${pk}\" stroke-width=\"3\" stroke-linecap=\"round\"\n      ${charging ? 'stroke-dasharray=\"4 3\" style=\"animation:flow 0.6s linear infinite\"' : ''}/>\n    <ellipse cx=\"34\" cy=\"48\" rx=\"12\" ry=\"10\" fill=\"rgba(0,0,0,0.25)\" stroke=\"${pk}\" stroke-width=\"2\"/>\n    <circle cx=\"29\" cy=\"46\" r=\"2\" fill=\"${ps}\"/>\n    <circle cx=\"39\" cy=\"46\" r=\"2\" fill=\"${ps}\"/>\n    <rect x=\"31\" y=\"50\" width=\"6\" height=\"3\" rx=\"1\" fill=\"${ps}\"/>\n    <circle cx=\"56\" cy=\"8\" r=\"4\"\n      fill=\"${isConn ? stColor : 'rgba(255,255,255,0.12)'}\"\n      style=\"${isConn ? `animation:${ba}` : ''}\"/>\n  </svg>\n  <div style=\"font-size:0.9em;font-weight:700;color:#fff;margin-bottom:3px\">Зарядка 1</div>\n  <div style=\"display:inline-block;background:rgba(255,255,255,0.1);border:1px solid ${stColor};\n    color:${stColor};padding:2px 10px;border-radius:20px;font-size:0.68em;font-weight:600;\n    margin-bottom:7px\">${stLabel}</div>\n  <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:8px;\n    font-size:0.7em;color:rgba(255,255,255,0.6)\">\n    <div>⚡ ${charging ? (pwr/1000).toFixed(1)+' кВт' : '—'}</div>\n    <div>\U0001F50B ${sess.toFixed(2)} кВт·г</div>\n    <div>⏱ ${time}</div>\n    <div>〜 ${curA}A</div>\n  </div>\n  <div style=\"display:inline-block;\n    background:rgba(255,255,255,${stop ? '0.08' : '0.2'});\n    color:#fff;padding:4px 14px;border-radius:20px;font-size:0.72em;font-weight:600\">\n    ${stop ? '▶ Дозволити' : '⏹ Зупинити'}\n  </div>\n</div>`;\n]]]"

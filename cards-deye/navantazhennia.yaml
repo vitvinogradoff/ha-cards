@@ -1,0 +1,33 @@
+# Навантаження дому
+#
+# Потрібні сутності — заміни на свої:
+#   sensor.inverter_20_load_power
+#   sensor.inverter_20_load_ups_power
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: sensor.inverter_20_load_power
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: more-info
+extra_styles: "\n    @keyframes bolt-fly{0%{opacity:0;transform:translateY(-8px) scale(0.8)}40%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(8px) scale(0.8)}}\n    @keyframes load-glow{0%,100%{box-shadow:0 6px 30px rgba(255,150,0,0.2)}50%{box-shadow:0 6px 55px rgba(255,150,0,0.5)}}\n    @keyframes house-shine{0%,100%{filter:drop-shadow(0 0 4px rgba(255,160,0,0.5))}50%{filter:drop-shadow(0 0 14px rgba(255,160,0,0.95))}}\n  "
+styles:
+  card:
+  - border-radius: 20px
+  - padding: '0'
+  - overflow: hidden
+  - height: 160px
+  - background: linear-gradient(135deg,#150d00 0%,#221500 60%,#180e00 100%)
+  - animation: '[[[ const w=parseFloat(entity.state); return w>500?''load-glow 2.5s ease-in-out infinite'':''none''; ]]]'
+  custom_fields:
+    body:
+    - position: absolute
+    - inset: '0'
+custom_fields:
+  body: "[[[\n      const total = parseFloat(entity.state);\n      const ups = parseFloat(states['sensor.inverter_20_load_ups_power']?.state ?? 0);\n      const grid = Math.max(total - ups, 0);\n      const pct = Math.min(total / 22000 * 100, 100);\n      const active = total > 100;\n      const c = '255,150,0';\n      const level = pct < 30 ? 'НИЗЬКЕ' : pct < 60 ? 'СЕРЕДНЄ' : pct < 85 ? 'ВИСОКЕ' : 'КРИТИЧНЕ';\n      const lc = pct < 30 ? '80,220,80' : pct < 60 ? '255,200,0' : pct < 85 ? '255,120,0' : '255,40,40';\n\n      const segs = Array.from({length:8},(_,i) => {\n        const filled = (i+1)/8*100 <= pct;\n        const h = 12 + i*6;\n        const op = filled ? (0.3 + i*0.09) : 0.06;\n        return `<rect x=\"${i*18+6}\" y=\"${68-i*6}\" width=\"14\" height=\"${h}\" rx=\"3\"\n          fill=\"rgba(${filled?c:'200,200,200'},${op})\"/>`;\n      }).join('');\n\n      const bolts = active ? [0, 0.4, 0.8].map(d =>\n        `<div style=\"position:absolute;font-size:16px;left:${115+d*15}px;top:52px;\n          animation:bolt-fly 1.4s ease-in-out infinite ${d}s\">⚡</div>`\n      ).join('') : '';\n\n      const fmt = (v) => v >= 1000 ? (v/1000).toFixed(1) + ' кВт' : Math.round(v) + ' W';\n\n      return `\n      <div style=\"position:relative;width:100%;height:160px;font-family:monospace;overflow:hidden\">\n\n        <svg width=\"100\" height=\"150\" viewBox=\"0 0 100 150\" style=\"position:absolute;left:8px;top:5px;${active?'animation:house-shine 2s ease-in-out infinite':''}\">\n          <polygon points=\"50,15 10,60 90,60\" fill=\"rgba(${c},0.12)\" stroke=\"rgba(${c},0.7)\" stroke-width=\"2\"/>\n          <line x1=\"50\" y1=\"4\" x2=\"50\" y2=\"15\" stroke=\"rgba(${c},0.8)\" stroke-width=\"2\"/>\n          <polygon points=\"46,2 54,2 52,8 48,8\" fill=\"rgba(${c},0.7)\"/>\n          <rect x=\"18\" y=\"60\" width=\"64\" height=\"60\" fill=\"rgba(${c},0.08)\" stroke=\"rgba(${c},0.6)\" stroke-width=\"2\"/>\n          <rect x=\"26\" y=\"72\" width=\"20\" height=\"16\" rx=\"2\" fill=\"${active?'rgba(255,220,80,0.5)':'rgba(255,255,255,0.05)'}\" stroke=\"rgba(${c},0.4)\" stroke-width=\"1\"/>\n          <rect x=\"54\" y=\"72\" width=\"20\" height=\"16\" rx=\"2\" fill=\"${active?'rgba(255,220,80,0.5)':'rgba(255,255,255,0.05)'}\" stroke=\"rgba(${c},0.4)\" stroke-width=\"1\"/>\n          <rect x=\"38\" y=\"90\" width=\"24\" height=\"30\" rx=\"3\" fill=\"rgba(${c},0.12)\" stroke=\"rgba(${c},0.5)\" stroke-width=\"1.5\"/>\n          <circle cx=\"57\" cy=\"105\" r=\"2\" fill=\"rgba(${c},0.7)\"/>\n          ${segs}\n        </svg>\n\n        ${bolts}\n\n        <div style=\"position:absolute;left:115px;top:10px;right:10px\">\n          <div style=\"font-size:9px;letter-spacing:3px;color:rgba(${c},0.55)\">НАВАНТАЖЕННЯ</div>\n          <div style=\"font-size:28px;font-weight:700;color:#fff;line-height:1.1\">${total.toLocaleString()}<span style=\"font-size:14px;color:rgba(255,255,255,0.5)\"> W</span></div>\n          <div style=\"font-size:11px;font-weight:700;color:rgb(${lc});margin-top:2px\">${level}</div>\n          <div style=\"margin-top:6px;height:4px;background:rgba(255,255,255,0.06);border-radius:2px\">\n            <div style=\"height:100%;width:${pct}%;background:linear-gradient(90deg,rgba(${c},0.4),rgba(${c},1));\n              box-shadow:0 0 8px rgba(${c},0.8);transition:width 0.6s ease;border-radius:2px\"></div>\n          </div>\n          <div style=\"display:flex;flex-direction:column;margin-top:8px;gap:4px\">\n            <div style=\"background:rgba(255,255,255,0.04);border:1px solid rgba(100,200,255,0.2);border-radius:8px;padding:3px 8px;display:flex;justify-content:space-between;align-items:center\">\n              <div style=\"font-size:8px;color:rgba(100,200,255,0.6);letter-spacing:1px\">UPS</div>\n              <div style=\"font-size:13px;font-weight:700;color:rgba(100,200,255,0.9)\">${fmt(ups)}</div>\n            </div>\n            <div style=\"background:rgba(255,255,255,0.04);border:1px solid rgba(255,180,50,0.2);border-radius:8px;padding:3px 8px;display:flex;justify-content:space-between;align-items:center\">\n              <div style=\"font-size:8px;color:rgba(255,180,50,0.6);letter-spacing:1px\">GRID</div>\n              <div style=\"font-size:13px;font-weight:700;color:rgba(255,180,50,0.9)\">${fmt(grid)}</div>\n            </div>\n          </div>\n        </div>\n      </div>`;\n    ]]]"
+grid_options:
+  columns: 6
+  rows: auto

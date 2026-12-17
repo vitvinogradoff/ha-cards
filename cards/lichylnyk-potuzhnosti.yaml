@@ -1,0 +1,79 @@
+# Лічильник потужності: три фази, графік
+#
+# Потрібні сутності — заміни на свої:
+#   sensor.lichilnik_kotla_ac_frequency
+#   sensor.lichilnik_kotla_current_a
+#   sensor.lichilnik_kotla_current_b
+#   sensor.lichilnik_kotla_current_c
+#   sensor.lichilnik_kotla_energy
+#   sensor.lichilnik_kotla_energy_a
+#   sensor.lichilnik_kotla_energy_b
+#   sensor.lichilnik_kotla_energy_c
+#   sensor.lichilnik_kotla_power
+#   sensor.lichilnik_kotla_power_a
+#   sensor.lichilnik_kotla_power_b
+#   sensor.lichilnik_kotla_power_c
+#   sensor.lichilnik_kotla_voltage_a
+#   sensor.lichilnik_kotla_voltage_b
+#   sensor.lichilnik_kotla_voltage_c
+#
+# Картка малюється кодом у custom:button-card — встанови його через HACS.
+# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+type: custom:button-card
+entity: sensor.lichilnik_kotla_power
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: more-info
+extra_styles: '@keyframes kpulse{0%,100%{opacity:0.55;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}'
+styles:
+  card:
+  - border-radius: 20px
+  - padding: '0'
+  - overflow: hidden
+  - height: 252px
+  - background: '[[[ const p=parseFloat(states[''sensor.lichilnik_kotla_power'']?.state)||0; const v=states[''sensor.lichilnik_kotla_voltage_c'']; const a=v?(Date.now()-new Date(v.last_updated).getTime())/60000:1e9; return a>3 ? ''linear-gradient(145deg,#140e0e 0%,#1c1414 55%,#140e0e 100%)'' : (p>50 ? ''linear-gradient(145deg,#1b1008 0%,#2a1a0c 55%,#1a1108 100%)'' : ''linear-gradient(145deg,#0e1013 0%,#15181c 55%,#0e1013 100%)''); ]]]'
+  - box-shadow: '[[[ const p=parseFloat(states[''sensor.lichilnik_kotla_power'']?.state)||0; const v=states[''sensor.lichilnik_kotla_voltage_c'']; const a=v?(Date.now()-new Date(v.last_updated).getTime())/60000:1e9; return a>3 ? ''0 0 18px rgba(150,90,90,0.18)'' : (p>50 ? ''0 0 34px rgba(255,150,45,0.20)'' : ''0 0 18px rgba(0,0,0,0.3)''); ]]]'
+  - border: '[[[ const p=parseFloat(states[''sensor.lichilnik_kotla_power'']?.state)||0; const v=states[''sensor.lichilnik_kotla_voltage_c'']; const a=v?(Date.now()-new Date(v.last_updated).getTime())/60000:1e9; return a>3 ? ''1px solid rgba(150,90,90,0.30)'' : (p>50 ? ''1px solid rgba(255,150,45,0.22)'' : ''1px solid rgba(255,255,255,0.06)''); ]]]'
+  custom_fields:
+    body:
+    - position: absolute
+    - top: '0'
+    - left: '0'
+    - right: '0'
+    - bottom: 46px
+    foot:
+    - position: absolute
+    - left: '0'
+    - right: '0'
+    - bottom: '0'
+    - height: 46px
+custom_fields:
+  body: "[[[\n  const n = (e,d=0)=>{const v=parseFloat(states[e]?.state); return isNaN(v)?d:v;};\n  const age = (e)=>{const s=states[e]; if(!s) return 1e9;\n                    return (Date.now()-new Date(s.last_updated).getTime())/60000;};\n  const fresh = Math.min(age('sensor.lichilnik_kotla_voltage_a'),\n                         age('sensor.lichilnik_kotla_voltage_b'),\n                         age('sensor.lichilnik_kotla_voltage_c'),\n                         age('sensor.lichilnik_kotla_power'));\n  const stale = fresh > 3;\n\n  const P  = n('sensor.lichilnik_kotla_power');\n  const E  = n('sensor.lichilnik_kotla_energy');\n  const HZ = n('sensor.lichilnik_kotla_ac_frequency');\n  const on = P > 50 && !stale;\n  const SC = 4000;\n  const c  = stale ? '150,90,90' : (on ? '255,150,45' : '110,118,128');\n  const dimAll = stale ? 0.42 : 1;\n\n  const badge = stale ? 'НЕМАЄ ДАНИХ' : (on ? 'РОБОТА' : 'СТОП');\n  const ago = fresh > 90 ? (fresh/60).toFixed(1)+' год' : Math.round(fresh)+' хв';\n\n  const ph = [\n    {k:'A', col:'255,165,60',\n     p:n('sensor.lichilnik_kotla_power_a'), v:n('sensor.lichilnik_kotla_voltage_a'),\n     i:n('sensor.lichilnik_kotla_current_a'), e:n('sensor.lichilnik_kotla_energy_a')},\n    {k:'B', col:'80,200,255',\n     p:n('sensor.lichilnik_kotla_power_b'), v:n('sensor.lichilnik_kotla_voltage_b'),\n     i:n('sensor.lichilnik_kotla_current_b'), e:n('sensor.lichilnik_kotla_energy_b')},\n    {k:'C', col:'200,130,255',\n     p:n('sensor.lichilnik_kotla_power_c'), v:n('sensor.lichilnik_kotla_voltage_c'),\n     i:n('sensor.lichilnik_kotla_current_c'), e:n('sensor.lichilnik_kotla_energy_c')}\n  ];\n  const IT = ph.reduce((s,x)=>s+x.i,0);\n\n  const row = (x)=>{\n    const w = stale ? 0 : Math.min(x.p/SC*100,100);\n    const dim = x.p < 50 || stale;\n    const col = stale ? '130,136,142' : x.col;\n    return `\n    <div style=\"display:flex;align-items:center;gap:9px;margin:7px 0\">\n      <div style=\"width:11px;font-size:12px;font-weight:700;color:rgba(${col},${dim?0.35:1})\">${x.k}</div>\n      <div style=\"flex:1;height:14px;border-radius:4px;background:rgba(255,255,255,0.05);overflow:hidden;position:relative\">\n        <div style=\"position:absolute;inset:0 ${100-w}% 0 0;border-radius:4px;\n             background:linear-gradient(90deg,rgba(${col},0.35),rgba(${col},0.95));\n             box-shadow:0 0 11px rgba(${col},0.5);transition:all .6s ease\"></div>\n      </div>\n      <div style=\"width:74px;text-align:right;font-size:14px;font-weight:600;\n           color:rgba(${col},${dim?0.4:1})\">${Math.round(x.p)}<span\n           style=\"color:rgba(255,255,255,0.35);font-weight:400;font-size:12px\"> Вт</span></div>\n      <div style=\"width:56px;text-align:right;font-size:13px;color:rgba(255,255,255,${0.78*dimAll});font-weight:600\">\n        ${x.i.toFixed(1)}<span style=\"color:rgba(255,255,255,${0.4*dimAll});font-weight:400\"> A</span></div>\n      <div style=\"width:56px;text-align:right;font-size:13px;color:rgba(255,255,255,${0.52*dimAll})\">\n        ${x.v.toFixed(0)} V</div>\n      <div style=\"width:64px;text-align:right;font-size:13px;color:rgba(${col},${0.9*dimAll});font-weight:600\">\n        ${x.e.toFixed(2)}<span style=\"color:rgba(255,255,255,${0.35*dimAll});font-weight:400\"> кВт·г</span></div>\n    </div>`;\n  };\n\n  return `\n  <div style=\"position:relative;height:100%;padding:14px 16px 0;box-sizing:border-box;\n       font-family:'SF Mono',Menlo,monospace;overflow:hidden\">\n\n    <div style=\"position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;\n         background:radial-gradient(circle,rgba(${c},${on?0.16:0.05}) 0%,transparent 70%);\n         ${on?'animation:kpulse 3.5s ease-in-out infinite':''}\"></div>\n\n    <div style=\"display:flex;align-items:center;justify-content:space-between;position:relative\">\n      <div style=\"display:flex;align-items:center;gap:7px\">\n        <svg width=\"17\" height=\"19\" viewBox=\"0 0 17 19\">\n          <path d=\"M8.5 1 C8.5 1 3 6.5 3 11.2 a5.5 5.5 0 0 0 11 0 C14 6.5 8.5 1 8.5 1 z\"\n                fill=\"none\" stroke=\"rgba(${c},0.9)\" stroke-width=\"1.5\"/>\n          <path d=\"M8.5 7.5 C8.5 7.5 6 10.2 6 12.1 a2.5 2.5 0 0 0 5 0 C11 10.2 8.5 7.5 8.5 7.5 z\"\n                fill=\"rgba(${c},${on?0.85:0.25})\"/>\n        </svg>\n        <span style=\"font-size:11.5px;letter-spacing:1.6px;color:rgba(255,255,255,0.82);font-weight:600\">\n          ЛІЧИЛЬНИК КОТЛА</span>\n      </div>\n      <div style=\"display:flex;align-items:center;gap:7px\">\n        ${stale?`<span style=\"font-size:9px;color:rgba(255,255,255,0.35)\">останні дані ${ago} тому</span>`:''}\n        <div style=\"font-size:9px;letter-spacing:1px;padding:2.5px 8px;border-radius:9px;\n             color:rgba(${c},1);border:1px solid rgba(${c},0.45);background:rgba(${c},0.1)\">\n          ${badge}</div>\n      </div>\n    </div>\n\n    <div style=\"display:flex;align-items:baseline;gap:7px;margin:10px 0 3px;position:relative\">\n      <span style=\"font-size:42px;font-weight:200;line-height:1;color:rgba(${c},${dimAll});\n            text-shadow:0 0 22px rgba(${c},${stale?0:0.45})\">${stale?'—':(P/1000).toFixed(2)}</span>\n      <span style=\"font-size:14px;color:rgba(${c},0.65)\">кВт</span>\n      <span style=\"margin-left:9px;font-size:13px;color:rgba(255,255,255,${0.75*dimAll});font-weight:600\">\n        ${stale?'—':IT.toFixed(1)}<span style=\"font-size:10px;color:rgba(255,255,255,0.4);font-weight:400\"> A сумарно</span></span>\n      <span style=\"margin-left:auto;font-size:10px;color:rgba(255,255,255,0.35)\">3P+N · ${HZ.toFixed(0)} Гц</span>\n    </div>\n\n    <div style=\"display:flex;gap:9px;margin:11px 0 3px;font-size:11px;letter-spacing:0.8px;\n         color:rgba(255,255,255,0.28);text-transform:uppercase\">\n      <span style=\"width:11px\"></span><span style=\"flex:1\">потужність</span><span style=\"width:74px\"></span>\n      <span style=\"width:56px;text-align:right\">струм</span>\n      <span style=\"width:56px;text-align:right\">напруга</span>\n      <span style=\"width:64px;text-align:right\">енергія</span>\n    </div>\n\n    <div>${ph.map(row).join('')}</div>\n  </div>`;\n]]]"
+  foot:
+    card:
+      type: custom:button-card
+      entity: sensor.lichilnik_kotla_energy
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+      styles:
+        card:
+        - background: none
+        - border: none
+        - box-shadow: none
+        - padding: '0'
+        - height: 46px
+        - border-radius: '0'
+        - cursor: pointer
+        custom_fields:
+          f:
+          - position: absolute
+          - inset: '0'
+      custom_fields:
+        f: "[[[\n  const E = parseFloat(states['sensor.lichilnik_kotla_energy']?.state) || 0;\n  const D = parseFloat(states['sensor.lichilnik_kotla_kotel_za_dobu']?.state);\n  const hasD = !isNaN(D);\n  return `\n  <div style=\"display:flex;align-items:center;width:100%;height:100%;\n       padding:0 16px;box-sizing:border-box;font-family:'SF Mono',Menlo,monospace;\n       border-top:1px solid rgba(255,255,255,0.08)\">\n\n    <span style=\"display:flex;align-items:center;gap:6px;font-size:9.5px;letter-spacing:1.1px;\n          color:rgba(255,255,255,0.42);text-transform:uppercase\">\n      <svg width=\"12\" height=\"12\" viewBox=\"0 0 14 14\">\n        <rect x=\"1\"  y=\"7\"  width=\"2.6\" height=\"6\" rx=\"0.8\" fill=\"rgba(255,255,255,0.4)\"/>\n        <rect x=\"5.7\" y=\"4\" width=\"2.6\" height=\"9\" rx=\"0.8\" fill=\"rgba(255,255,255,0.55)\"/>\n        <rect x=\"10.4\" y=\"1.5\" width=\"2.6\" height=\"11.5\" rx=\"0.8\" fill=\"rgba(255,150,45,0.85)\"/>\n      </svg>\n      спожито\n    </span>\n\n    <span style=\"margin-left:auto;display:flex;align-items:baseline;gap:5px\">\n      <span style=\"font-size:9.5px;letter-spacing:1.1px;color:rgba(255,255,255,0.38);\n            text-transform:uppercase;margin-right:3px\">за добу</span>\n      <span style=\"font-size:19px;font-weight:300;color:rgba(255,150,45,0.95)\">${hasD?D.toFixed(2):'—'}</span>\n      <span style=\"font-size:10px;color:rgba(255,255,255,0.42)\">кВт·год</span>\n    </span>\n\n    <span style=\"width:1px;height:22px;background:rgba(255,255,255,0.12);margin:0 14px\"></span>\n\n    <span style=\"display:flex;align-items:baseline;gap:5px\">\n      <span style=\"font-size:9.5px;letter-spacing:1.1px;color:rgba(255,255,255,0.38);\n            text-transform:uppercase;margin-right:3px\">всього</span>\n      <span style=\"font-size:19px;font-weight:300;color:rgba(255,255,255,0.95)\">${E.toFixed(2)}</span>\n      <span style=\"font-size:10px;color:rgba(255,255,255,0.42)\">кВт·год</span>\n      <span style=\"font-size:13px;color:rgba(255,150,45,0.75);margin-left:2px\">›</span>\n    </span>\n  </div>`;\n]]]"
