@@ -1,5 +1,7 @@
-# Лічильник потужності: три фази, графік
+# Power meter: three phases and a graph
+# Лічильник потужності
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   sensor.lichilnik_kotla_ac_frequency
 #   sensor.lichilnik_kotla_current_a
@@ -17,8 +19,9 @@
 #   sensor.lichilnik_kotla_voltage_b
 #   sensor.lichilnik_kotla_voltage_c
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: sensor.lichilnik_kotla_power
 show_name: false

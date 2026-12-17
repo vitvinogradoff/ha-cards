@@ -1,11 +1,14 @@
-# Мережа: є світло чи нема, три фази
+# Grid: power in or out, three phases
+# Мережа: три фази
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   binary_sensor.inverter_20_grid
 #   sensor.inverter_20_grid_power
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: binary_sensor.inverter_20_grid
 show_name: false

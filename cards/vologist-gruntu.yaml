@@ -1,5 +1,7 @@
-# Вологість ґрунту: земля в розрізі з коренем
+# Soil moisture: ground cross-section with a root
+# Вологість ґрунту
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   number.vologist_gruntu_magnoliia_zb_max_humidity_alarm
 #   number.vologist_gruntu_magnoliia_zb_min_humidity_alarm
@@ -10,8 +12,9 @@
 #   sensor.vologist_gruntu_magnoliia_zb_temperature
 #   sensor.vologist_gruntu_magnoliia_zb_temperature_alarm
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: sensor.vologist_gruntu_magnoliia_zb_humidity
 show_name: false

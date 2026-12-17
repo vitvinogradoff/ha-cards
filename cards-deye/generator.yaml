@@ -1,5 +1,7 @@
-# Генератор: потужність і заряд від нього
+# Generator: power and battery charging from it
+# Генератор
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   sensor.inverter_5_generator_energy
 #   sensor.inverter_5_generator_energy_today
@@ -8,8 +10,9 @@
 #   sensor.inverter_5_generator_voltage
 #   switch.inverter_5_generator
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: sensor.inverter_5_generator_power
 show_name: false

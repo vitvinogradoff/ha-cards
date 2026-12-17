@@ -1,11 +1,14 @@
+# Grow light: a plant under the lamp
 # Фітосвітло: рослина під лампою
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   sensor.fito_svitlo_zhivlennia
 #   switch.fito_svitlo
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: switch.fito_svitlo
 show_name: false

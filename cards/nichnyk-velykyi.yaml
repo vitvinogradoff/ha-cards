@@ -1,10 +1,13 @@
-# Нічник, велика картка: сови, вибір кольору, яскравість
+# Night light, large card: owls, colour picker, brightness
+# Нічник, велика картка
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   light.nichnik_ditiacha
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: light.nichnik_ditiacha
 show_name: false

@@ -1,5 +1,7 @@
-# Дозація Aquaviva: pH, редокс, рівень реагентів
+# Aquaviva dosing: pH, ORP, reagent levels
+# Дозація Aquaviva
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   binary_sensor.serial_alarm_relay_status
 #   binary_sensor.serial_flow_rate
@@ -17,8 +19,9 @@
 #   sensor.serial_temperature
 #   switch.serial_pause_dosing
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: sensor.serial_ph
 grid_options:

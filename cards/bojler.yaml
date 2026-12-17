@@ -1,13 +1,14 @@
-# Бойлер: бак із шарами води, градусник, ТЕН
+# Water heater: tank with hot/cold layers, thermometer, heating element
+# Бойлер: бак із шарами води
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   sensor.vertigo_st_wifi_mp_080l_tank_middle_temperature
-#
-# Імена сутностей склеюються з префікса — заміни префікс на свій:
 #   vertigo_st_wifi_mp_080l_
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: sensor.vertigo_st_wifi_mp_080l_tank_middle_temperature
 show_name: false

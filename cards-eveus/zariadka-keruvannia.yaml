@@ -1,5 +1,7 @@
+# EV charger: start and stop
 # Зарядка: пуск і стоп
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   sensor.eveus_1_current_set_2
 #   sensor.eveus_1_power_2
@@ -8,8 +10,9 @@
 #   sensor.eveus_1_state_2
 #   switch.eveus_1_stop_charging_2
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: switch.eveus_1_stop_charging_2
 show_name: false

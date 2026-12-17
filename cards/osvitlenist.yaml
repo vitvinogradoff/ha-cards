@@ -1,5 +1,7 @@
+# Outdoor light level: sky with sun, moon and stars
 # Освітленість надворі: небо з сонцем, місяцем і зорями
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   light.nichnik_ditiacha
 #   light.nichnik_koridor
@@ -9,8 +11,9 @@
 #   sensor.datchik_svitla_terasa_illuminance
 #   switch.osvitlennia_baseinu
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: sensor.datchik_svitla_terasa_illuminance
 show_name: false

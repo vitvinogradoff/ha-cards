@@ -1,13 +1,16 @@
-# Подача опалення: чавунний радіатор
+# Heating flow: a cast-iron radiator
+# Температура подачі: чавунний радіатор
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   binary_sensor.temperatura_podachi_problema
 #   climate.temperatura_podachi
 #   number.temperatura_podachi_temperature_hysteresis
 #   sensor.temperatura_podachi
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: climate.temperatura_podachi
 show_name: false

@@ -1,12 +1,15 @@
+# Stairs: a wave of light running up the steps
 # Сходи: хвиля світла біжить маршем
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   automation.osvitlennia_skhodiv_zakhid_sontsia_on_23_30_off
 #   sensor.datchik_svitla_terasa_illuminance
 #   switch.osvitlennia_skhodiv
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: switch.osvitlennia_skhodiv
 show_name: false

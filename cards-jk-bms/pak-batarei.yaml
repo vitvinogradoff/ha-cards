@@ -1,5 +1,7 @@
-# Пак LiFePO4: заряд, комірки, розбіжність, цикли
+# LiFePO4 pack: charge, cells, delta, cycles
+# Пак LiFePO4
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   binary_sensor.bat_2_problem
 #   sensor.bat_2_battery
@@ -9,8 +11,9 @@
 #   sensor.bat_2_temperature
 #   sensor.bat_2_voltage
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: sensor.bat_2_battery
 show_name: false

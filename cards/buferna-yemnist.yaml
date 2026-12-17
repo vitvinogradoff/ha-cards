@@ -1,5 +1,7 @@
-# Буферна ємність: бочка з трубками й щупом
+# Buffer tank: barrel with pipes and a probe
+# Буферна ємність
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   number.temperatura_bufernoi_s1_max_temp_c
 #   number.temperatura_bufernoi_s1_min_temp_c
@@ -8,8 +10,9 @@
 #   sensor.temperatura_bufernoi_temperature
 #   switch.temperatura_bufernoi
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: sensor.temperatura_bufernoi_temperature
 show_name: false

@@ -1,10 +1,13 @@
-# Світло: лампа розжарювання, що дихає
+# Light: a breathing incandescent bulb
+# Світло: лампа розжарювання
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   light.svitlo_altanka_t
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: light.svitlo_altanka_t
 show_name: false

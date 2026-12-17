@@ -1,5 +1,7 @@
+# Humidifier: tank, mist, modes, filter life
 # Зволожувач: бак, пара, режими, фільтр
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   binary_sensor.zvolozhuvach_vitalnia_water_tank
 #   fan.zvolozhuvach_vitalnia
@@ -11,8 +13,9 @@
 #   sensor.zvolozhuvach_vitalnia_pm2_5
 #   sensor.zvolozhuvach_vitalnia_pre_filter
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: humidifier.zvolozhuvach_vitalnia
 show_name: false

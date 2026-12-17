@@ -1,5 +1,7 @@
+# EV charger: power and session
 # Зарядка: потужність і сеанс
 #
+# Entities it needs — replace with yours:
 # Потрібні сутності — заміни на свої:
 #   sensor.eveus_2_power
 #   sensor.eveus_2_session_energy
@@ -8,8 +10,9 @@
 #   sensor.eveus_1_session_energy_2
 #   sensor.eveus_1_state_2
 #
-# Картка малюється кодом у custom:button-card — встанови його через HACS.
-# Вставляти: дашборд → Додати картку → Ручний режим (YAML) → замінити вміст цим файлом.
+# Install custom:button-card via HACS, then: dashboard → Add card → Manual → paste this file.
+# Картка малюється в custom:button-card. Вставляти через ручний режим картки.
+
 type: custom:button-card
 entity: sensor.eveus_1_power_2
 show_name: false
